@@ -1145,6 +1145,13 @@ This document tracks the high-level collaboration between the human developer an
     - Added `"VIDEO_READY_FOR_REVIEW"` payload handler in [`AlexandriaFirebaseService.kt`](file:///I:/Android%20Projects/app/src/main/java/com/portfolio/videostreaming/ui/AlexandriaFirebaseService.kt) to render rich system notifications with thumbnail previews navigating to the Review Board.
 - **Outcome**: Delivered real-time upload failure alerts and cloud review ready push notifications across mobile devices.
 
+### 136. Milestone 38: Android 13+ Notification Permission Prompting (Oct 8, 2026)
+- **Challenge**: System notifications were silently suppressed on Android 13+ (API 33, TIRAMISU) because the app only prompted for media storage permissions on initial launch.
+- **AI Contribution**: 
+    - Upgraded permission handling in [`MainActivity.kt`](file:///I:/Android%20Projects/app/src/main/java/com/portfolio/videostreaming/MainActivity.kt) to `ActivityResultContracts.RequestMultiplePermissions()`.
+    - Added runtime check for `Manifest.permission.POST_NOTIFICATIONS` on Android 13+ to prompt users for notification permissions on first launch.
+- **Outcome**: Ensured all FCM push notifications and upload status alerts are enabled upon first install on Android 13+ devices.
+
 ## Future Work / Stretch Goals
 - **Custom Media Engine**: Implement a low-level renderer using `MediaCodec` and `AudioTrack` to demonstrate deep internal knowledge of video synchronization.
 - **ABR & Codec Overlays**: Implement real-time monitoring of bitrate and codec switching to prove deep HLS/DASH expertise.

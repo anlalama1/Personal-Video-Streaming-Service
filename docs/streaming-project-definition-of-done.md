@@ -182,6 +182,10 @@ The project is **done** when all of the following are true:
 - [x] **Batch Upload Failure Notifications**: Updated `S3UploadWorker.kt` to track failed file uploads across a batch and trigger a system notification (`"Upload Failed: Failed to upload N of N video(s). Tap to retry."`) if all requests fail.
 - [x] **Review Ready FCM Dispatch**: Updated `orchestrator.js` to dispatch FCM Push Notifications (`"VIDEO_READY_FOR_REVIEW"`) to family vault devices when Bedrock AI processing completes and transitions status to `REVIEW_PENDING`.
 - [x] **Android Review Ready Renderer**: Updated `AlexandriaFirebaseService.kt` to handle `"VIDEO_READY_FOR_REVIEW"` payloads and render rich system notifications with thumbnail previews navigating to the Review Board.
+
+### Milestone 38 — Android 13+ Notification Permission Prompting
+- [x] **Multiple Permissions Launcher**: Upgraded `MainActivity.kt` permission handling to `ActivityResultContracts.RequestMultiplePermissions()`.
+- [x] **POST_NOTIFICATIONS First-Launch Prompt**: Added runtime check for `Manifest.permission.POST_NOTIFICATIONS` on Android 13+ (API 33, TIRAMISU), prompting users upon first install to enable system notifications alongside media storage permissions.
 - [x] **Safety Handshake Protocol**: Enforced mandatory confirmation payload key (`confirmReset: "CONFIRM_SYSTEM_FACTORY_RESET_ALEXANDRIA"`), aborting without execution if missing.
 - [x] **Multi-Resource Purging**: Recursively purges all objects across S3 buckets (`SOURCE`, `THUMBNAIL`, `DEST`), DynamoDB `VideoMetadataTable`, and Cognito User Pools.
 - [x] **API Gateway Route Isolation**: Isolated reset Lambda from public API Gateway routes, requiring manual invocation via AWS CLI or AWS Console.

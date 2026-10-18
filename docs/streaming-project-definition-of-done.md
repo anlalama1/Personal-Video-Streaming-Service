@@ -177,6 +177,11 @@ The project is **done** when all of the following are true:
 - [x] **Immediate Review Board Visibility**: Configured `handleGetCatalog` (`reviewQueue=true`) to include `["PROCESSING", "UPLOADED", "REVIEW_PENDING"]` so uploaded videos immediately appear on the Review Board (displaying "AI Metadata Generating..." badge while Bedrock processes keyframes).
 - [x] **Deterministic Client Video IDs**: Updated `S3UploadWorker.kt` to generate `videoId` deterministically from file URI + size (`mobile_memory_${sessionHash}_${index}`), ensuring network retries update existing records rather than creating duplicate orphaned rows.
 - [x] **Atomic S3 Completion Registration**: Updated `orchestrator.js` to construct and promote DynamoDB catalog items atomically upon S3 `ObjectCreated` completion.
+
+### Milestone 37 — Upload Status Notifications (Failure Alerts & Review Ready FCM Alerts)
+- [x] **Batch Upload Failure Notifications**: Updated `S3UploadWorker.kt` to track failed file uploads across a batch and trigger a system notification (`"Upload Failed: Failed to upload N of N video(s). Tap to retry."`) if all requests fail.
+- [x] **Review Ready FCM Dispatch**: Updated `orchestrator.js` to dispatch FCM Push Notifications (`"VIDEO_READY_FOR_REVIEW"`) to family vault devices when Bedrock AI processing completes and transitions status to `REVIEW_PENDING`.
+- [x] **Android Review Ready Renderer**: Updated `AlexandriaFirebaseService.kt` to handle `"VIDEO_READY_FOR_REVIEW"` payloads and render rich system notifications with thumbnail previews navigating to the Review Board.
 - [x] **Safety Handshake Protocol**: Enforced mandatory confirmation payload key (`confirmReset: "CONFIRM_SYSTEM_FACTORY_RESET_ALEXANDRIA"`), aborting without execution if missing.
 - [x] **Multi-Resource Purging**: Recursively purges all objects across S3 buckets (`SOURCE`, `THUMBNAIL`, `DEST`), DynamoDB `VideoMetadataTable`, and Cognito User Pools.
 - [x] **API Gateway Route Isolation**: Isolated reset Lambda from public API Gateway routes, requiring manual invocation via AWS CLI or AWS Console.

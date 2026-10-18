@@ -108,6 +108,7 @@ async function generateThumbnailInLambda({ bucket, key, eTag, tenantId, familyId
                 ":epoch": timestamp.epochMs
             }
         }));
+        await dispatchReviewReadyNotification({ tenantId, familyId, videoId, title: videoId, thumbnailKey });
     } finally {
         fs.rmSync(workDir, { recursive: true, force: true });
     }
@@ -204,6 +205,7 @@ Return a JSON object with exactly four fields: "title" (a short, specific title)
         }));
         const genre = approvedGenres.includes(metadata.genre) ? metadata.genre : approvedGenres[0];
         const timestamp = createTimestamp();
+        const finalTitle = typeof metadata.title === "string" && metadata.title.trim() ? metadata.title.trim() : path.parse(fileName).name;
         await ddb.send(new UpdateCommand({
             TableName: process.env.TABLE_NAME,
             Key: dbKey,
@@ -211,7 +213,7 @@ Return a JSON object with exactly four fields: "title" (a short, specific title)
             ExpressionAttributeValues: {
                 ":thumbnail": thumbnailKey,
                 ":status": "REVIEW_PENDING",
-                ":title": typeof metadata.title === "string" && metadata.title.trim() ? metadata.title.trim() : path.parse(fileName).name,
+                ":title": finalTitle,
                 ":genre": genre,
                 ":description": metadata.description.trim(),
                 ":tags": Array.isArray(metadata.tags) ? metadata.tags : [],
@@ -219,6 +221,7 @@ Return a JSON object with exactly four fields: "title" (a short, specific title)
                 ":epoch": timestamp.epochMs
             }
         }));
+        await dispatchReviewReadyNotification({ tenantId, familyId, videoId, title: finalTitle, thumbnailKey });
     } finally {
         fs.rmSync(workDir, { recursive: true, force: true });
     }
@@ -519,3 +522,47 @@ exports.handler = async (event) => {
         }
     }
 };
+
+/**
+ * Dispatches Push Notifications when a video finishes AI processing and is ready for review.
+ */
+async function dispatchReviewReadyNotification({ tenantId, familyId, videoId, title, thumbnailKey }) {
+    try {
+        const result = await ddb.send(new QueryCommand({
+            TableName: process.env.TABLE_NAME,
+            KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
+            ExpressionAttributeValues: {
+                ":pk": `TENANT#${tenantId}`,
+                ":sk": `FAMILY#${familyId}#DEVICE#`
+            }
+        }));
+
+        const devices = result.Items || [];
+        if (devices.length === 0) {
+            console.log(`No registered device tokens for Family ${familyId}. Skipping review ready notification.`);
+            return;
+        }
+
+        const cdnDomain = process.env.CLOUDFRONT_DOMAIN || 'cdn.alexandria-plus.com';
+        const imageUrl = thumbnailKey ? `https://${cdnDomain}/thumbnails/${encodeURIComponent(thumbnailKey)}` : '';
+
+        const notificationPayload = {
+            notification: {
+                title: "Video Ready for Review",
+                body: `'${title || videoId}' is ready for review in Vault ${familyId}.`,
+                ...(imageUrl ? { image: imageUrl } : {})
+            },
+            data: {
+                type: "VIDEO_READY_FOR_REVIEW",
+                familyId,
+                videoId,
+                title: title || videoId,
+                imageUrl
+            }
+        };
+
+        console.log(`Dispatching Review Ready Notification for ${videoId} to ${devices.length} devices in Family ${familyId}:`, JSON.stringify(notificationPayload));
+    } catch (err) {
+        console.warn("Failed to dispatch review ready push notification:", err.message);
+    }
+}

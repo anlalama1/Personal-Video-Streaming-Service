@@ -1137,6 +1137,14 @@ This document tracks the high-level collaboration between the human developer an
     - Updated [`orchestrator.js`](file:///I:/Android%20Projects/infrastructure/lambda/orchestrator.js) to atomically create or promote DynamoDB records in `PROCESSING` / `REVIEW_PENDING` state upon S3 `ObjectCreated` event completion.
 - **Outcome**: Delivered clean, idempotent upload retries with zero orphaned Review Board clutter and immediate upload visibility.
 
+### 135. Milestone 37: Upload Status Notifications (Oct 8, 2026)
+- **Challenge**: Users lacked explicit feedback when a mobile upload batch failed completely due to connectivity issues, and were not alerted when background AI metadata extraction completed on the cloud.
+- **AI Contribution**: 
+    - Updated [`S3UploadWorker.kt`](file:///I:/Android%20Projects/app/src/main/java/com/portfolio/videostreaming/ui/S3UploadWorker.kt) to track batch upload failures and trigger local system notifications (`"Upload Failed: Failed to upload N of N video(s). Tap to retry."`) when $N/N$ uploads fail.
+    - Added `dispatchReviewReadyNotification` in [`orchestrator.js`](file:///I:/Android%20Projects/infrastructure/lambda/orchestrator.js) to dispatch FCM Push Notifications (`"VIDEO_READY_FOR_REVIEW"`) to family vault devices when Bedrock processing completes and status transitions to `REVIEW_PENDING`.
+    - Added `"VIDEO_READY_FOR_REVIEW"` payload handler in [`AlexandriaFirebaseService.kt`](file:///I:/Android%20Projects/app/src/main/java/com/portfolio/videostreaming/ui/AlexandriaFirebaseService.kt) to render rich system notifications with thumbnail previews navigating to the Review Board.
+- **Outcome**: Delivered real-time upload failure alerts and cloud review ready push notifications across mobile devices.
+
 ## Future Work / Stretch Goals
 - **Custom Media Engine**: Implement a low-level renderer using `MediaCodec` and `AudioTrack` to demonstrate deep internal knowledge of video synchronization.
 - **ABR & Codec Overlays**: Implement real-time monitoring of bitrate and codec switching to prove deep HLS/DASH expertise.

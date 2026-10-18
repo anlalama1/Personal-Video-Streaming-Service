@@ -45,26 +45,51 @@ class S3UploadWorker(
             return Result.failure(workDataOf(KEY_ERROR to "No videos were selected."))
         }
 
+        var failedCount = 0
+
         return try {
             createNotificationChannel()
             setForeground(foregroundInfo(1, uriStrings.size, 0, false))
 
             uriStrings.forEachIndexed { fileIndex, uriString ->
-                setProgress(
-                    workDataOf(
-                        KEY_CURRENT_FILE to fileIndex + 1,
-                        KEY_TOTAL_FILES to uriStrings.size,
-                        KEY_PROGRESS to 0
+                try {
+                    setProgress(
+                        workDataOf(
+                            KEY_CURRENT_FILE to fileIndex + 1,
+                            KEY_TOTAL_FILES to uriStrings.size,
+                            KEY_PROGRESS to 0
+                        )
                     )
-                )
-                setForeground(foregroundInfo(fileIndex + 1, uriStrings.size, 0, false))
-                uploadVideo(Uri.parse(uriString), fileIndex, uriStrings.size)
+                    setForeground(foregroundInfo(fileIndex + 1, uriStrings.size, 0, false))
+                    uploadVideo(Uri.parse(uriString), fileIndex, uriStrings.size)
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    Log.e(TAG, "Failed uploading file ${fileIndex + 1}/${uriStrings.size}", e)
+                    failedCount++
+                }
             }
-            Result.success()
+
+            if (failedCount == uriStrings.size) {
+                AlexandriaPushNotificationManager.showBatchUploadFailureNotification(
+                    context = applicationContext,
+                    failedCount = failedCount,
+                    totalFiles = uriStrings.size
+                )
+                Result.failure(workDataOf(KEY_ERROR to "All $failedCount video(s) failed to upload."))
+            } else if (failedCount > 0) {
+                Result.success(workDataOf(KEY_ERROR to "$failedCount of ${uriStrings.size} video(s) failed to upload."))
+            } else {
+                Result.success()
+            }
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: Exception) {
             Log.e(TAG, "Background video upload failed", exception)
+            AlexandriaPushNotificationManager.showBatchUploadFailureNotification(
+                context = applicationContext,
+                failedCount = uriStrings.size,
+                totalFiles = uriStrings.size
+            )
             Result.failure(
                 workDataOf(KEY_ERROR to (exception.localizedMessage ?: "Upload failed."))
             )

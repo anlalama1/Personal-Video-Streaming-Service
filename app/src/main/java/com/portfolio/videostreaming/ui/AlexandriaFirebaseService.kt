@@ -64,6 +64,17 @@ class AlexandriaFirebaseMessagingService : FirebaseMessagingService() {
                     familyId = familyId
                 )
             }
+            "VIDEO_READY_FOR_REVIEW" -> {
+                val familyId = data["familyId"] ?: ""
+                val title = data["title"] ?: "New Video"
+                val imageUrl = data["imageUrl"]
+                AlexandriaPushNotificationManager.showReviewReadyNotification(
+                    context = applicationContext,
+                    familyId = familyId,
+                    title = title,
+                    imageUrl = imageUrl
+                )
+            }
             else -> {
                 val title = data["title"] ?: remoteMessage.notification?.title ?: "New Family Memory Added"
                 val publisherEmail = data["publisherEmail"] ?: "A family member"
@@ -128,7 +139,7 @@ class VaultActionBroadcastReceiver : BroadcastReceiver() {
  * ============================================================================
  * Enterprise Architecture Strategy: System Notification Builder.
  * Pre-fetches CloudFront thumbnails and constructs system notifications
- * with interactive approval action buttons.
+ * with interactive approval action buttons and upload status alerts.
  */
 object AlexandriaPushNotificationManager {
 
@@ -137,6 +148,9 @@ object AlexandriaPushNotificationManager {
 
     private const val APPROVAL_CHANNEL_ID = "alexandria_vault_approval_channel"
     private const val APPROVAL_CHANNEL_NAME = "Vault Membership Requests"
+
+    private const val UPLOAD_STATUS_CHANNEL_ID = "alexandria_upload_status_channel"
+    private const val UPLOAD_STATUS_CHANNEL_NAME = "Media Upload & Review Status"
 
     /**
      * Registers active FCM device token with Scribe Lambda.
@@ -149,6 +163,118 @@ object AlexandriaPushNotificationManager {
             } catch (e: Exception) {
                 Log.e("PushNotification", "Failed to register device token", e)
             }
+        }
+    }
+
+    /**
+     * Displays a system notification when an upload batch fails completely (N/N failed).
+     */
+    fun showBatchUploadFailureNotification(
+        context: Context,
+        failedCount: Int,
+        totalFiles: Int
+    ) {
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        val channel = NotificationChannel(
+            UPLOAD_STATUS_CHANNEL_ID,
+            UPLOAD_STATUS_CHANNEL_NAME,
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "Notifications for media upload progress and failure alerts"
+        }
+        notificationManager.createNotificationChannel(channel)
+
+        val mainIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val mainPendingIntent = PendingIntent.getActivity(
+            context,
+            3902,
+            mainIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val bodyText = "Failed to upload $failedCount of $totalFiles video(s). Tap to retry."
+
+        val notificationBuilder = NotificationCompat.Builder(context, UPLOAD_STATUS_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_upload)
+            .setContentTitle("Upload Failed")
+            .setContentText(bodyText)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(bodyText))
+            .setAutoCancel(true)
+            .setContentIntent(mainPendingIntent)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+
+        val notificationId = 3902
+        notificationManager.notify(notificationId, notificationBuilder.build())
+    }
+
+    /**
+     * Displays a system notification when an uploaded video finishes AI processing and is ready for review.
+     */
+    fun showReviewReadyNotification(
+        context: Context,
+        familyId: String,
+        title: String,
+        imageUrl: String? = null
+    ) {
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        val channel = NotificationChannel(
+            UPLOAD_STATUS_CHANNEL_ID,
+            UPLOAD_STATUS_CHANNEL_NAME,
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "Notifications when video processing completes and is ready for review"
+        }
+        notificationManager.createNotificationChannel(channel)
+
+        val mainIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val mainPendingIntent = PendingIntent.getActivity(
+            context,
+            (System.currentTimeMillis() % 10000).toInt(),
+            mainIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        CoroutineScope(Dispatchers.IO).launch {
+            var bitmap: Bitmap? = null
+            if (!imageUrl.isNullOrBlank()) {
+                try {
+                    val url = URL(imageUrl)
+                    bitmap = BitmapFactory.decodeStream(url.openConnection().getInputStream())
+                } catch (e: Exception) {
+                    Log.w("PushNotification", "Could not fetch review thumbnail image", e)
+                }
+            }
+
+            val bodyText = "'$title' is ready for review in Vault $familyId."
+
+            val notificationBuilder = NotificationCompat.Builder(context, UPLOAD_STATUS_CHANNEL_ID)
+                .setSmallIcon(R.drawable.logo_flat)
+                .setContentTitle("Video Ready for Review")
+                .setContentText(bodyText)
+                .setAutoCancel(true)
+                .setContentIntent(mainPendingIntent)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+
+            if (bitmap != null) {
+                notificationBuilder.setStyle(
+                    NotificationCompat.BigPictureStyle()
+                        .bigPicture(bitmap)
+                        .setSummaryText(bodyText)
+                )
+            } else {
+                notificationBuilder.setStyle(
+                    NotificationCompat.BigTextStyle().bigText(bodyText)
+                )
+            }
+
+            val notificationId = (System.currentTimeMillis() % 10000).toInt()
+            notificationManager.notify(notificationId, notificationBuilder.build())
         }
     }
 

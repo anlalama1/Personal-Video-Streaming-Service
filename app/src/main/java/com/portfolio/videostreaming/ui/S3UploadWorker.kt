@@ -31,6 +31,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.io.InputStream
 import java.util.Calendar
+import kotlin.math.abs
 
 class S3UploadWorker(
     appContext: Context,
@@ -74,7 +75,8 @@ class S3UploadWorker(
         val videoSize = getVideoSize(uri)
         require(videoSize > 0L) { "Unable to determine the selected video's size." }
         val totalParts = ((videoSize + CHUNK_SIZE - 1) / CHUNK_SIZE).toInt()
-        val fileName = "mobile_memory_${System.currentTimeMillis()}_${fileIndex + 1}.mp4"
+        val sessionHash = abs((uri.toString() + "_" + videoSize).hashCode())
+        val fileName = "mobile_memory_${sessionHash}_${fileIndex + 1}.mp4"
         val videoId = fileName.removeSuffix(".mp4")
         val targetFamilyId = inputData.getString(KEY_FAMILY_ID) ?: ""
         val year = Calendar.getInstance().get(Calendar.YEAR).toString()

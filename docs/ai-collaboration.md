@@ -1129,6 +1129,14 @@ This document tracks the high-level collaboration between the human developer an
     - Updated `handleManageVaultMember` in [`index.js`](file:///I:/Android%20Projects/infrastructure/lambda/index.js) to dispatch SES confirmation emails and FCM push notifications (`"VAULT_APPROVAL_CONFIRMED"`) to requestors upon approval.
 - **Outcome**: Enabled real-time email & mobile push notification alerts for vault membership requests with one-tap system notification action buttons.
 
+### 134. Milestone 36: Idempotent Uploads & Deferred Control Plane Registration (Oct 8, 2026)
+- **Challenge**: Network timeouts during mobile video uploads created duplicate timestamped filenames and orphaned `UPLOADING` rows in DynamoDB that cluttered the Review Board.
+- **AI Contribution**: 
+    - Updated `handleGetCatalog` in [`index.js`](file:///I:/Android%20Projects/infrastructure/lambda/index.js) to filter out `UPLOADING` and `UPLOAD_FAILED` items while including `["PROCESSING", "UPLOADED", "REVIEW_PENDING"]` for immediate Review Board visibility.
+    - Updated [`S3UploadWorker.kt`](file:///I:/Android%20Projects/app/src/main/java/com/portfolio/videostreaming/ui/S3UploadWorker.kt) to generate `videoId` deterministically from file URI + size (`mobile_memory_${sessionHash}_${fileIndex}`) so retries overwrite existing records rather than creating duplicate orphaned rows.
+    - Updated [`orchestrator.js`](file:///I:/Android%20Projects/infrastructure/lambda/orchestrator.js) to atomically create or promote DynamoDB records in `PROCESSING` / `REVIEW_PENDING` state upon S3 `ObjectCreated` event completion.
+- **Outcome**: Delivered clean, idempotent upload retries with zero orphaned Review Board clutter and immediate upload visibility.
+
 ## Future Work / Stretch Goals
 - **Custom Media Engine**: Implement a low-level renderer using `MediaCodec` and `AudioTrack` to demonstrate deep internal knowledge of video synchronization.
 - **ABR & Codec Overlays**: Implement real-time monitoring of bitrate and codec switching to prove deep HLS/DASH expertise.

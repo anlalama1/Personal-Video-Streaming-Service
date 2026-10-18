@@ -171,6 +171,12 @@ The project is **done** when all of the following are true:
 - [x] **Android Interactive Notification Actions**: Updated `AlexandriaFirebaseService.kt` to construct system notifications with "Approve" and "Reject" action buttons directly in the Android notification drawer.
 - [x] **Background Action Receiver**: Registered `VaultActionBroadcastReceiver` in `AndroidManifest.xml` and `AlexandriaFirebaseService.kt` to execute `/vault/members/approve` or `/vault/members/reject` in the background when action buttons are tapped.
 - [x] **Approval Confirmation Dispatch**: Updated `handleManageVaultMember` in `index.js` to dispatch SES confirmation emails and FCM push notifications (`"VAULT_APPROVAL_CONFIRMED"`) to requestors upon administrator approval.
+
+### Milestone 36 — Idempotent Uploads & Deferred Control Plane Registration
+- [x] **Review Board Query Protection**: Updated `handleGetCatalog` in `index.js` to strictly exclude `UPLOADING` and `UPLOAD_FAILED` items from catalog and review queue query responses.
+- [x] **Immediate Review Board Visibility**: Configured `handleGetCatalog` (`reviewQueue=true`) to include `["PROCESSING", "UPLOADED", "REVIEW_PENDING"]` so uploaded videos immediately appear on the Review Board (displaying "AI Metadata Generating..." badge while Bedrock processes keyframes).
+- [x] **Deterministic Client Video IDs**: Updated `S3UploadWorker.kt` to generate `videoId` deterministically from file URI + size (`mobile_memory_${sessionHash}_${index}`), ensuring network retries update existing records rather than creating duplicate orphaned rows.
+- [x] **Atomic S3 Completion Registration**: Updated `orchestrator.js` to construct and promote DynamoDB catalog items atomically upon S3 `ObjectCreated` completion.
 - [x] **Safety Handshake Protocol**: Enforced mandatory confirmation payload key (`confirmReset: "CONFIRM_SYSTEM_FACTORY_RESET_ALEXANDRIA"`), aborting without execution if missing.
 - [x] **Multi-Resource Purging**: Recursively purges all objects across S3 buckets (`SOURCE`, `THUMBNAIL`, `DEST`), DynamoDB `VideoMetadataTable`, and Cognito User Pools.
 - [x] **API Gateway Route Isolation**: Isolated reset Lambda from public API Gateway routes, requiring manual invocation via AWS CLI or AWS Console.

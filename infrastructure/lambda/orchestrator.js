@@ -395,10 +395,16 @@ exports.handler = async (event) => {
                         await ddb.send(new UpdateCommand({
                             TableName: process.env.TABLE_NAME,
                             Key: dbKey,
-                            UpdateExpression: "SET transcodeStatus = :processing, lastUpdated = :updated, lastUpdatedEpochMs = :epoch, processingMode = :mode",
-                            ConditionExpression: "transcodeStatus = :uploading OR transcodeStatus = :failed OR transcodeStatus = :ingested OR (transcodeStatus = :processing AND processingMode = :lambda AND ((attribute_not_exists(lastUpdatedEpochMs) AND lastUpdated < :stale) OR lastUpdatedEpochMs < :stale))",
+                            UpdateExpression: "SET transcodeStatus = :processing, familyId = if_not_exists(familyId, :fam), title = if_not_exists(title, :titleVal), genre = if_not_exists(genre, :genreVal), releaseYear = if_not_exists(releaseYear, :yearVal), videoKey = if_not_exists(videoKey, :vkey), useAi = if_not_exists(useAi, :aiVal), lastUpdated = :updated, lastUpdatedEpochMs = :epoch, processingMode = :mode",
+                            ConditionExpression: "attribute_not_exists(PK) OR transcodeStatus = :uploading OR transcodeStatus = :failed OR transcodeStatus = :ingested OR (transcodeStatus = :processing AND processingMode = :lambda AND ((attribute_not_exists(lastUpdatedEpochMs) AND lastUpdated < :stale) OR lastUpdatedEpochMs < :stale))",
                             ExpressionAttributeValues: {
                                 ":processing": "PROCESSING",
+                                ":fam": familyId,
+                                ":titleVal": path.parse(fileName).name,
+                                ":genreVal": "Miscellaneous",
+                                ":yearVal": new Date().getFullYear().toString(),
+                                ":vkey": key,
+                                ":aiVal": true,
                                 ":uploading": "UPLOADING",
                                 ":failed": "FAILED",
                                 ":ingested": "INGESTED",

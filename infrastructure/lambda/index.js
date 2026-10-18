@@ -219,12 +219,12 @@ async function handleGetCatalog(event, tenantId, claims = {}) {
         items = result.Items || [];
     }
 
-    // Filter out deleted items (soft-delete governance)
-    items = items.filter(item => item.transcodeStatus !== 'DELETED');
+    // Filter out deleted and in-flight upload items (soft-delete & deferred control plane governance)
+    items = items.filter(item => item.transcodeStatus !== 'DELETED' && item.transcodeStatus !== 'UPLOADING' && item.transcodeStatus !== 'UPLOAD_FAILED');
 
     if (isReviewQueue) {
         items = items.filter(item =>
-            ['REVIEW_PENDING', 'UPLOADING', 'PROCESSING'].includes(item.transcodeStatus)
+            ['REVIEW_PENDING', 'PROCESSING', 'UPLOADED'].includes(item.transcodeStatus)
         );
     }
 

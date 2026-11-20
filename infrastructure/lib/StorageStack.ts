@@ -266,7 +266,7 @@ export class StorageStack extends cdk.Stack {
       certificate: certificate,
       // Default: The Scroll (Web Viewer)
       defaultBehavior: {
-        origin: new origins.S3Origin(this.viewerPortalBucket),
+        origin: origins.S3BucketOrigin.withOriginAccessControl(this.viewerPortalBucket),
         viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
         cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
         functionAssociations: [{
@@ -276,7 +276,7 @@ export class StorageStack extends cdk.Stack {
       },
       additionalBehaviors: {
         '/media/*': {
-          origin: new origins.S3Origin(this.mediaBucket),
+          origin: origins.S3BucketOrigin.withOriginAccessControl(this.mediaBucket),
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
           cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
           responseHeadersPolicy: hlsCorsPolicy,
@@ -287,7 +287,7 @@ export class StorageStack extends cdk.Stack {
           }],
         },
         '/thumbnails/*': {
-          origin: new origins.S3Origin(this.thumbnailBucket),
+          origin: origins.S3BucketOrigin.withOriginAccessControl(this.thumbnailBucket),
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
           cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
           functionAssociations: [{
@@ -296,7 +296,7 @@ export class StorageStack extends cdk.Stack {
           }],
         },
         '/hls/*': {
-          origin: new origins.S3Origin(this.hlsBucket),
+          origin: origins.S3BucketOrigin.withOriginAccessControl(this.hlsBucket),
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
           cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
           responseHeadersPolicy: hlsCorsPolicy,
@@ -307,7 +307,7 @@ export class StorageStack extends cdk.Stack {
           }],
         },
         '/download/*': {
-          origin: new origins.S3Origin(this.appDistributionBucket),
+          origin: origins.S3BucketOrigin.withOriginAccessControl(this.appDistributionBucket),
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
           cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
           functionAssociations: [{
@@ -316,7 +316,7 @@ export class StorageStack extends cdk.Stack {
           }],
         },
         '/admin/*': {
-          origin: new origins.S3Origin(this.adminPortalBucket),
+          origin: origins.S3BucketOrigin.withOriginAccessControl(this.adminPortalBucket),
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
           cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
           functionAssociations: [{

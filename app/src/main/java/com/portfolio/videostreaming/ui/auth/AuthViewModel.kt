@@ -130,7 +130,25 @@ class AuthViewModel : ViewModel() {
             },
             { error ->
                 Log.e("AuthVM", "Failed to fetch attributes", error)
-                _authState.value = AuthState.Error(error.message ?: "Could not load your account details")
+                val msg = error.message ?: ""
+                if (msg.contains("parameters are incorrect", ignoreCase = true) ||
+                    msg.contains("InvalidParameter", ignoreCase = true) ||
+                    msg.contains("UserNotFound", ignoreCase = true) ||
+                    msg.contains("NotAuthorized", ignoreCase = true) ||
+                    msg.contains("does not exist", ignoreCase = true)) {
+                    Log.w("AuthVM", "Stale or invalid cached session detected ($msg) -> Automatically purging local auth cache")
+                    Amplify.Auth.signOut {
+                        _authState.value = AuthState.SignedOut
+                        _userEmail.value = null
+                        _familyId.value = null
+                        _isAdmin.value = false
+                        _isApproved.value = false
+                        _pendingEmail.value = ""
+                        _pendingPassword.value = ""
+                    }
+                } else {
+                    _authState.value = AuthState.Error(msg.ifBlank { "Could not load your account details" })
+                }
             }
         )
     }
@@ -175,21 +193,54 @@ class AuthViewModel : ViewModel() {
 
     /**
      * Triggers Google OAuth 2.0 federated social sign-in via AWS Amplify Auth Hosted UI.
+     * Purges stale local sessions before launching Hosted UI to prevent session-mismatch loops.
      */
     fun signInWithGoogle(activity: Activity) {
         _authState.value = AuthState.Loading
         Amplify.Auth.fetchAuthSession(
             { session ->
                 if (session.isSignedIn) {
-                    Log.i("AuthVM", "Cognito session already exists; resuming account loading")
-                    fetchUserAttributes()
+                    Log.i("AuthVM", "Cognito session exists; verifying user attributes")
+                    Amplify.Auth.fetchUserAttributes(
+                        { attributes ->
+                            val email = attributes.find { it.key == AuthUserAttributeKey.email() }?.value
+                            val famId = attributes.find { it.key.keyString == "custom:familyId" }?.value
+                            _userEmail.value = email
+                            _familyId.value = famId
+                            _isAdmin.value = attributes.find { it.key.keyString == "custom:isAdmin" }?.value == "true"
+                            _isApproved.value = attributes.find { it.key.keyString == "custom:isApproved" }?.value == "true"
+                            if (!famId.isNullOrBlank()) {
+                                viewModelScope.launch {
+                                    try {
+                                        withContext(Dispatchers.IO) {
+                                            StreamingApi.service.registerVaultMember()
+                                        }
+                                    } catch (e: Exception) {
+                                        Log.e("AuthVM", "Failed to register vault member on Google sign-in check", e)
+                                    } finally {
+                                        _authState.value = AuthState.SignedIn
+                                    }
+                                }
+                            } else {
+                                _authState.value = AuthState.SignedIn
+                            }
+                        },
+                        { error ->
+                            Log.w("AuthVM", "Stale session detected during Google sign-in setup: ${error.message}. Clearing local session and launching Google Hosted UI.")
+                            Amplify.Auth.signOut {
+                                launchGoogleSignIn(activity)
+                            }
+                        }
+                    )
                 } else {
                     launchGoogleSignIn(activity)
                 }
             },
             { error ->
-                Log.e("AuthVM", "Could not check Cognito session before Google sign-in", error)
-                _authState.value = AuthState.Error(error.message ?: "Could not check your sign-in status")
+                Log.e("AuthVM", "Could not check Cognito session before Google sign-in. Clearing local state and launching Web UI.", error)
+                Amplify.Auth.signOut {
+                    launchGoogleSignIn(activity)
+                }
             }
         )
     }
@@ -206,20 +257,16 @@ class AuthViewModel : ViewModel() {
             },
             { error: AuthException ->
                 Log.e("AuthVM", "Google social sign in failed", error)
-                Amplify.Auth.fetchAuthSession(
-                    { session ->
-                        if (session.isSignedIn) {
-                            Log.w("AuthVM", "Google sign-in returned an error, but a Cognito session is active")
-                            fetchUserAttributes()
-                        } else {
-                            _authState.value = AuthState.Error(error.message ?: "Google sign in failed")
-                        }
-                    },
-                    { sessionError ->
-                        Log.e("AuthVM", "Could not verify Cognito session after Google sign-in failed", sessionError)
-                        _authState.value = AuthState.Error(error.message ?: "Google sign in failed")
+                val errMessage = error.message ?: ""
+                if (errMessage.contains("parameters are incorrect", ignoreCase = true) ||
+                    errMessage.contains("InvalidParameter", ignoreCase = true)) {
+                    Log.w("AuthVM", "Stale session error on Google sign-in callback -> Wiping local auth cache and returning to SignedOut")
+                    Amplify.Auth.signOut {
+                        _authState.value = AuthState.SignedOut
                     }
-                )
+                } else {
+                    _authState.value = AuthState.Error(errMessage.ifBlank { "Google sign in failed" })
+                }
             }
         )
     }

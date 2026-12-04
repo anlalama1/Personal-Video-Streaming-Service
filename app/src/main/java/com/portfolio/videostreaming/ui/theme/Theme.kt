@@ -2,6 +2,7 @@ package com.portfolio.videostreaming.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
@@ -9,7 +10,7 @@ import androidx.compose.ui.graphics.Color
  * ============================================================================
  * Jetpack Compose Material 3 Theme Wrapper
  * ============================================================================
- * Enterprise Architecture Strategy: Dynamic Dark Theme Scheme.
+ * Enterprise Architecture Strategy: Dynamic Light & Dark Theme Schemes.
  * Binds custom Heritage Design Tokens to Material 3 ColorScheme slots.
  */
 private val DarkColorScheme = darkColorScheme(
@@ -24,12 +25,26 @@ private val DarkColorScheme = darkColorScheme(
     outline = Stone800
 )
 
+private val LightColorScheme = lightColorScheme(
+    primary = Amber500,
+    onPrimary = Color.White,
+    background = LightParchment,
+    onBackground = DarkStone,
+    surface = LightSurface,
+    onSurface = DarkStone,
+    surfaceVariant = LightSurfaceVariant,
+    onSurfaceVariant = DarkStoneMuted,
+    outline = LightOutline
+)
+
 @Composable
 fun AlexandriaTheme(
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit
 ) {
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
     MaterialTheme(
-        colorScheme = DarkColorScheme,
+        colorScheme = colorScheme,
         content = content
     )
 }

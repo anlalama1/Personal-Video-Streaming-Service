@@ -7,6 +7,24 @@
     @apply bg-heritage-black text-heritage-parchment;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
+
+  html.light-theme body {
+    background-color: #FBF9F7 !important;
+    color: #1C1917 !important;
+  }
+
+  html.light-theme .bg-heritage-black {
+    background-color: #FBF9F7 !important;
+  }
+
+  html.light-theme .bg-heritage-900 {
+    background-color: #FFFFFF !important;
+    color: #1C1917 !important;
+  }
+
+  html.light-theme .text-heritage-parchment {
+    color: #1C1917 !important;
+  }
 }
 
 /* Custom scrollbar for a professional look */

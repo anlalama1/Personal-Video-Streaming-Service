@@ -10,7 +10,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { User, LogOut, Key, Mail, ShieldCheck, X, Copy, Sparkles, HelpCircle, Search, Film } from 'lucide-react';
+import { User, LogOut, Key, Mail, ShieldCheck, X, Copy, Sparkles, HelpCircle, Search, Film, Sun } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api';
 
@@ -50,11 +50,34 @@ const Navbar = () => {
     return localStorage.getItem('alexandria_enable_ai') === 'true';
   });
 
+  const [isLightTheme, setIsLightTheme] = useState<boolean>(() => {
+    return localStorage.getItem('alexandria_theme') === 'light';
+  });
+
   const handleToggleAi = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.checked;
     setEnableAi(newValue);
     localStorage.setItem('alexandria_enable_ai', String(newValue));
   };
+
+  const handleToggleTheme = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const isLight = e.target.checked;
+    setIsLightTheme(isLight);
+    localStorage.setItem('alexandria_theme', isLight ? 'light' : 'dark');
+    if (isLight) {
+      document.documentElement.classList.add('light-theme');
+    } else {
+      document.documentElement.classList.remove('light-theme');
+    }
+  };
+
+  useEffect(() => {
+    if (isLightTheme) {
+      document.documentElement.classList.add('light-theme');
+    } else {
+      document.documentElement.classList.remove('light-theme');
+    }
+  }, [isLightTheme]);
 
   // Pre-fetch family vault catalog for live search evaluation
   useEffect(() => {
@@ -345,6 +368,25 @@ const Navbar = () => {
                     type="checkbox"
                     checked={enableAi}
                     onChange={handleToggleAi}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-heritage-black border border-heritage-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-heritage-parchment after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-heritage-gold"></div>
+                </label>
+              </div>
+
+              {/* Light Mode Theme Control Toggle */}
+              <div className="pt-3 border-t border-heritage-800/80 flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <Sun size={12} className="text-heritage-gold shrink-0" />
+                  <span className="text-[10px] font-sans font-black uppercase tracking-wider text-heritage-400">
+                    Light Mode Theme
+                  </span>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isLightTheme}
+                    onChange={handleToggleTheme}
                     className="sr-only peer"
                   />
                   <div className="w-9 h-5 bg-heritage-black border border-heritage-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-heritage-parchment after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-heritage-gold"></div>

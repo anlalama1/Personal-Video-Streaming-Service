@@ -1152,6 +1152,14 @@ This document tracks the high-level collaboration between the human developer an
     - Added runtime check for `Manifest.permission.POST_NOTIFICATIONS` on Android 13+ to prompt users for notification permissions on first launch.
 - **Outcome**: Ensured all FCM push notifications and upload status alerts are enabled upon first install on Android 13+ devices.
 
+### 137. Milestone 39: Light Mode Theme Toggle (Oct 8, 2026)
+- **Challenge**: The platform lacked light mode theme customization across mobile and web clients.
+- **AI Contribution**: 
+    - Defined `LightColorScheme` tokens in [`Color.kt`](file:///I:/Android%20Projects/app/src/main/java/com/portfolio/videostreaming/ui/theme/Color.kt) and [`Theme.kt`](file:///I:/Android%20Projects/app/src/main/java/com/portfolio/videostreaming/ui/theme/Theme.kt) using warm light parchment background (`#FBF9F7`), white card surfaces (`#FFFFFF`), dark stone text (`#1C1917`), and amber brand accents.
+    - Created [`ThemeViewModel.kt`](file:///I:/Android%20Projects/app/src/main/java/com/portfolio/videostreaming/ui/theme/ThemeViewModel.kt) to persist theme preferences via SharedPreferences and expose a reactive `isDarkTheme` StateFlow.
+    - Placed "Light Mode Theme" toggle switches exclusively inside User Profile settings screens ([`VaultAdminScreen.kt`](file:///I:/Android%20Projects/app/src/main/java/com/portfolio/videostreaming/ui/VaultAdminScreen.kt) on Android and [`AppNavbar.tsx`](file:///I:/Android%20Projects/app-viewer/src/components/AppNavbar.tsx) on Web), preserving top navigation bar real estate.
+- **Outcome**: Delivered seamless, persistent Light/Dark theme switching across mobile and web clients.
+
 ## Future Work / Stretch Goals
 - **Custom Media Engine**: Implement a low-level renderer using `MediaCodec` and `AudioTrack` to demonstrate deep internal knowledge of video synchronization.
 - **ABR & Codec Overlays**: Implement real-time monitoring of bitrate and codec switching to prove deep HLS/DASH expertise.

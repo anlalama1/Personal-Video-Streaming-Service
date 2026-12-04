@@ -17,8 +17,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.Surface
+import com.portfolio.videostreaming.ui.theme.ThemeViewModel
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -64,7 +66,6 @@ import com.portfolio.videostreaming.ui.components.BottomNavItem
 import com.portfolio.videostreaming.ui.components.VideoSearchDialog
 import com.portfolio.videostreaming.ui.theme.AlexandriaTheme
 import com.portfolio.videostreaming.ui.theme.Amber500
-import com.portfolio.videostreaming.ui.theme.HeritageBlack
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import java.net.URLEncoder
@@ -122,10 +123,13 @@ class MainActivity : ComponentActivity() {
         checkAndRequestPermissions()
 
         setContent {
-            AlexandriaTheme {
+            val themeViewModel: ThemeViewModel = viewModel()
+            val isDarkTheme by themeViewModel.isDarkTheme.collectAsState()
+
+            AlexandriaTheme(darkTheme = isDarkTheme) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = HeritageBlack
+                    color = MaterialTheme.colorScheme.background
                 ) {
                     if (hasPermission) {
                         val authViewModel: AuthViewModel = viewModel()

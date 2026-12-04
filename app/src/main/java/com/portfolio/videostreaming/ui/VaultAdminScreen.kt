@@ -13,10 +13,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Tab
 import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,11 +30,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.portfolio.videostreaming.core.data.model.MediaFile
 import com.portfolio.videostreaming.core.data.network.StreamingApi
 import com.portfolio.videostreaming.core.data.network.VaultMemberActionRequest
@@ -40,6 +45,7 @@ import com.portfolio.videostreaming.core.data.network.VaultVideoMetadataRequest
 import com.portfolio.videostreaming.ui.auth.AuthViewModel
 import com.portfolio.videostreaming.ui.theme.Amber500
 import com.portfolio.videostreaming.ui.theme.Parchment
+import com.portfolio.videostreaming.ui.theme.ThemeViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -47,15 +53,21 @@ import kotlinx.coroutines.withContext
 private enum class VaultAdminTab(val label: String) {
     ROSTER("Members"),
     REQUESTS("Requests"),
-    VIDEOS("Videos")
+    VIDEOS("Videos"),
+    SETTINGS("Settings")
 }
 
 @Composable
 fun VaultAdminScreen(
     authViewModel: AuthViewModel,
-    mediaBrowserViewModel: MediaBrowserViewModel
+    mediaBrowserViewModel: MediaBrowserViewModel,
+    themeViewModel: ThemeViewModel = viewModel()
 ) {
     val familyId by authViewModel.familyId.collectAsState()
+    val userEmail by authViewModel.userEmail.collectAsState()
+    val isAdmin by authViewModel.isAdmin.collectAsState()
+    val isDarkTheme by themeViewModel.isDarkTheme.collectAsState()
+
     val scope = rememberCoroutineScope()
     var members by remember { mutableStateOf<List<VaultMemberDto>>(emptyList()) }
     var videos by remember { mutableStateOf<List<MediaFile>>(emptyList()) }
@@ -225,6 +237,37 @@ fun VaultAdminScreen(
                                 }
                             }) { Text("Delete", color = Color.Red) }
                         }
+                    }
+                }
+            }
+            VaultAdminTab.SETTINGS -> {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Text("USER PROFILE & PREFERENCES", color = Amber500, fontSize = 12.sp, fontWeight = FontWeight.Black)
+                    Text("Account Email: ${userEmail ?: "Signed in"}", color = Parchment, fontSize = 14.sp)
+                    Text("Role: ${if (isAdmin) "Vault Administrator" else "Member"}", color = Parchment, fontSize = 14.sp)
+
+                    HorizontalDivider(color = Parchment.copy(alpha = 0.2f))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text("Light Mode Theme", color = Parchment, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("Switch to warm parchment light theme", color = Amber500, fontSize = 12.sp)
+                        }
+                        Switch(
+                            checked = !isDarkTheme,
+                            onCheckedChange = { isLight -> themeViewModel.setDarkTheme(!isLight) },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Amber500,
+                                checkedTrackColor = Parchment.copy(alpha = 0.3f)
+                            )
+                        )
                     }
                 }
             }

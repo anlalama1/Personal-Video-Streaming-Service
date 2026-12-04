@@ -186,6 +186,12 @@ The project is **done** when all of the following are true:
 ### Milestone 38 — Android 13+ Notification Permission Prompting
 - [x] **Multiple Permissions Launcher**: Upgraded `MainActivity.kt` permission handling to `ActivityResultContracts.RequestMultiplePermissions()`.
 - [x] **POST_NOTIFICATIONS First-Launch Prompt**: Added runtime check for `Manifest.permission.POST_NOTIFICATIONS` on Android 13+ (API 33, TIRAMISU), prompting users upon first install to enable system notifications alongside media storage permissions.
+
+### Milestone 39 — Light Mode Theme Toggle (Warm Heritage Parchment Palette)
+- [x] **Light Color Scheme Design Tokens**: Defined `LightColorScheme` in `Theme.kt` and `Color.kt` using warm light parchment background (`#FBF9F7`), white card surfaces (`#FFFFFF`), dark stone text (`#1C1917`), and amber brand accents (`#F59E0B`).
+- [x] **Android Persistent Theme ViewModel**: Created `ThemeViewModel.kt` to persist light/dark theme preference in Android `SharedPreferences` and expose reactive `isDarkTheme` StateFlow to Compose layout roots.
+- [x] **Profile Settings Switch (Android App)**: Added "Light Mode Theme" toggle switch exclusively inside the Vault Admin / Profile Settings screen (`VaultAdminScreen.kt`).
+- [x] **Profile Settings Switch (Web Viewer)**: Added Light Mode Theme toggle switch inside the Account Details Modal (`AppNavbar.tsx`), persisting in `localStorage` and dynamically applying CSS `light-theme` class to root HTML elements.
 - [x] **Safety Handshake Protocol**: Enforced mandatory confirmation payload key (`confirmReset: "CONFIRM_SYSTEM_FACTORY_RESET_ALEXANDRIA"`), aborting without execution if missing.
 - [x] **Multi-Resource Purging**: Recursively purges all objects across S3 buckets (`SOURCE`, `THUMBNAIL`, `DEST`), DynamoDB `VideoMetadataTable`, and Cognito User Pools.
 - [x] **API Gateway Route Isolation**: Isolated reset Lambda from public API Gateway routes, requiring manual invocation via AWS CLI or AWS Console.

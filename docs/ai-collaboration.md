@@ -1168,6 +1168,41 @@ This document tracks the high-level collaboration between the human developer an
     - Bound `/investors` route in [`App.tsx`](file:///I:/Android%20Projects/app-viewer/src/App.tsx) and added a link in [`AppNavbar.tsx`](file:///I:/Android%20Projects/app-viewer/src/components/AppNavbar.tsx).
 - **Outcome**: Delivered a professional, interactive Investor Pitch & Unit Economics deck for non-technical partners and VCs.
 
+### 139. Milestone 41: Projected Use of Funds & Strategic GTM Acceleration (Oct 8, 2026)
+- **Challenge**: Investors needed explicit clarity on capital deployment, particularly highlighting that the core platform is 100% built and de-risked from an engineering perspective.
+- **AI Contribution**: 
+    - Added "Projected Use of Funds" section to [`Investors.tsx`](file:///I:/Android%20Projects/app-viewer/src/pages/Investors.tsx) featuring visual allocation bars (60% Performance Marketing, 25% B2B Digitization Channels, 15% PR & Advisory).
+    - Added "Zero Engineering Risk" callout highlighting $0.00 required for software engineering headcount.
+    - Added an Operational Angel invitation card offering Strategic Advisory Shares (0.5%–1.5% FAST agreement) for growth mentorship and warm agency introductions.
+- **Outcome**: Delivered a de-risked capital deployment narrative tailored for strategic operational angels and VCs.
+
+### 140. Milestone 42: Full-Time Execution Roadmap & Institutional Seed Capital Plan (Oct 8, 2026)
+- **Challenge**: The pitch deck needed to communicate a realistic 2-stage transition roadmap for a senior AWS L5 SDE founder balancing a $250k market salary baseline with early-stage fundraising.
+- **AI Contribution**: 
+    - Updated [`Investors.tsx`](file:///I:/Android%20Projects/app-viewer/src/pages/Investors.tsx) to articulate the 2-Stage Capital Roadmap (Stage 1 $0 Autopilot Phase vs Stage 2 $2.0M Institutional Seed Raise with $250,000/yr full-time founder executive compensation).
+- **Outcome**: Delivered an honest, VC-aligned founder transition strategy that de-risks family financial security while presenting a clear $2.0M institutional seed raise target.
+
+### 141. Milestone 43: B2B Digitization Store Partner Channel & Revenue Share (Oct 8, 2026)
+- **Challenge**: Potential investors needed a clear breakdown of the B2B retail digitization partner model and point-of-sale upsell economics.
+- **AI Contribution**: 
+    - Added "B2B Digitization Store Channel & Point-of-Sale Upsell" card to [`Investors.tsx`](file:///I:/Android%20Projects/app-viewer/src/pages/Investors.tsx).
+    - Detailed the $30 USB conversion vs $100 Vault setup package, highlighting the 70% ($70) partner labor margin and 30% ($30) Alexandria+ setup fee + recurring subscription acquisition at $0 CAC.
+- **Outcome**: Delivered a compelling B2B channel partner revenue model showing decentralized customer acquisition with zero ad spend.
+
+### 142. Milestone 44: Subscription Tier Feature & Member Limit Differentiations (Oct 8, 2026)
+- **Challenge**: All subscription pricing cards on the investor page displayed identical generic bullet points, failing to communicate tier value differentiators and lacking member limits to prevent vault-sharing abuse.
+- **AI Contribution**: 
+    - Refactored `PRICING_TIERS` in [`Investors.tsx`](file:///I:/Android%20Projects/app-viewer/src/pages/Investors.tsx) to define explicit feature arrays (`features: string[]`).
+    - Differentiated Free Starter (2GB, max 5-min clip length, 10 AI runs/wk, max 4 members), Family Base (200GB, unlimited clip length/AI, max 20 members), Collector Vault (500GB, max 100 members), and Legacy/Archival/Museum (1TB+, unlimited members).
+- **Outcome**: Delivered clear, value-differentiated SaaS tier pricing cards with anti-vault-sharing member limits.
+
+### 143. Milestone 45: Native Mobile App Screenshot Gallery (Oct 8, 2026)
+- **Challenge**: Non-technical investors could not visually preview the Android application's live features or user workflows without installing the APK onto a physical test device.
+- **AI Contribution**: 
+    - Created `MOBILE_SCREENSHOTS` gallery in [`Investors.tsx`](file:///I:/Android%20Projects/app-viewer/src/pages/Investors.tsx), displaying 6 production UI feature cards (Cinematic Category Rows, Automated Media Picker, AI Vision Review Queue, Vault Administration, AWS Zero-Training Privacy Guarantee, and Family Member Profiles).
+    - Built an interactive full-screen Lightbox Modal displaying high-definition feature previews and technical annotations for investor reviews.
+- **Outcome**: Delivered a visual product showcase for investors demonstrating live Android mobile feature parity.
+
 ## Future Work / Stretch Goals
 - **Custom Media Engine**: Implement a low-level renderer using `MediaCodec` and `AudioTrack` to demonstrate deep internal knowledge of video synchronization.
 - **ABR & Codec Overlays**: Implement real-time monitoring of bitrate and codec switching to prove deep HLS/DASH expertise.

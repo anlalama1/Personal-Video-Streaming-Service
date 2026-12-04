@@ -195,7 +195,26 @@ The project is **done** when all of the following are true:
 
 ### Milestone 40 — Investor Pitch & SaaS Unit Economics Deck Page
 - [x] **Investor Pitch Page (`/investors`)**: Provisioned `Investors.tsx` in `app-viewer`, articulating market vision, product pillars, subscription pricing matrix, interactive MRR/ARR revenue simulator, and GitHub repository due diligence link.
-- [x] **Route & Navigation Binding**: Registered `/investors` route in `App.tsx` and added an Investor Deck entry in `AppNavbar.tsx`.
+- [x] **Public Route & Navigation Binding**: Configured `/investors` in `App.tsx` as a public, unauthenticated route accessible to potential investors without requiring login, and added an Investor Deck entry in `AppNavbar.tsx`.
+
+### Milestone 41 — Projected Use of Funds & Strategic GTM Acceleration
+- [x] **Projected Use of Funds Section (`/investors`)**: Added a dedicated Use of Funds card section to `Investors.tsx`, highlighting $0 engineering capital risk (100% de-risked software platform) and visual capital allocation breakdown (60% Performance Marketing, 25% B2B Digitization Channels, 15% PR & Advisory).
+- [x] **Operational Advisor Invitation**: Integrated an invitation card for operational angels and marketing VPs offering Strategic Advisory Shares (0.5%–1.5% FAST agreement) for GTM mentorship and warm agency introductions.
+
+### Milestone 42 — Full-Time Execution Roadmap & Institutional Seed Capital Plan
+- [x] **2-Stage Capital Strategy (`/investors`)**: Updated `Investors.tsx` in `app-viewer` to display the 2-Stage Capital Strategy (Stage 1 $0 Autopilot Phase vs Stage 2 $2.0M Institutional Seed Raise with $250,000/yr full-time founder executive compensation matching Senior L5 SDE market baseline).
+
+### Milestone 43 — B2B Digitization Store Partner Channel & Revenue Share
+- [x] **Digitization Channel Section (`/investors`)**: Updated `Investors.tsx` in `app-viewer` with B2B retail digitization store partner model (e.g. Walgreens, CVS, local labs) offering $100 point-of-sale family vault onboarding packages.
+- [x] **70/30 Revenue Split Economics**: Detailed partner labor margin ($70 / 70% to store) vs Alexandria+ setup fee ($30 / 30%) + long-term recurring SaaS subscriber acquisition at $0 CAC.
+
+### Milestone 44 — Subscription Tier Feature & Member Limit Differentiations
+- [x] **Differentiated Tier Feature Matrix (`/investors`)**: Refactored `PRICING_TIERS` in `Investors.tsx` with specific feature arrays (`features: string[]`), clearly communicating clip duration limits (5-min cap on Free vs Unlimited on paid), AI execution caps (10/wk on Free vs Unlimited on paid), and vault member caps (4 on Free, 20 on Family Base, 100 on Collector, Unlimited on Legacy/Archival/Museum).
+- [x] **Anti-Vault-Sharing Limits**: Enforced clear progressive user caps across tiers to prevent unbounded free media access and account sharing abuse.
+
+### Milestone 45 — Native Mobile App & Feature Screenshot Gallery
+- [x] **Live Product Showcase Section (`/investors`)**: Added `MOBILE_SCREENSHOTS` gallery to `Investors.tsx` in `app-viewer`, showcasing 6 core native Android product features (Cinematic Category Rows, Local Media Picker, AI Vision Review Queue, Vault Administration, AWS Zero-Training Privacy Guarantee, and Family Member Profiles).
+- [x] **Interactive Full-Screen Lightbox Modal**: Integrated full-screen preview lightbox modal with detailed feature annotations and tech stack tags for potential investors.
 - [x] **Safety Handshake Protocol**: Enforced mandatory confirmation payload key (`confirmReset: "CONFIRM_SYSTEM_FACTORY_RESET_ALEXANDRIA"`), aborting without execution if missing.
 - [x] **Multi-Resource Purging**: Recursively purges all objects across S3 buckets (`SOURCE`, `THUMBNAIL`, `DEST`), DynamoDB `VideoMetadataTable`, and Cognito User Pools.
 - [x] **API Gateway Route Isolation**: Isolated reset Lambda from public API Gateway routes, requiring manual invocation via AWS CLI or AWS Console.

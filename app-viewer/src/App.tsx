@@ -2,9 +2,9 @@
  * ============================================================================
  * Desktop Viewer Application Shell & React Router Engine
  * ============================================================================
- * Enterprise Architecture Strategy: Authenticated Layout Router.
- * Encapsulates global AuthProvider & UploadProvider contexts, managing full-page
- * authentication gates and top-level navigation routes for 'The Scroll' Desktop Viewer.
+ * Enterprise Architecture Strategy: Authenticated Layout Router with Public Pages.
+ * Encapsulates global AuthProvider & UploadProvider contexts. Allows public
+ * access to /investors while enforcing authentication gates on vault catalog routes.
  */
 
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
@@ -26,17 +26,33 @@ function App() {
     <AuthProvider>
       <UploadProvider>
         <Router>
-          <AppContent />
+          <AppShell />
         </Router>
       </UploadProvider>
     </AuthProvider>
   );
 }
 
+const AppShell = () => {
+  return (
+    <div className="min-h-screen bg-heritage-black text-heritage-parchment selection:bg-heritage-gold selection:text-heritage-black">
+      <Navbar />
+      <Routes>
+        {/* Public Routes (Accessible without authentication) */}
+        <Route path="/investors" element={<Investors />} />
+
+        {/* Authenticated Vault Catalog Routes */}
+        <Route path="/*" element={<AuthenticatedVaultApp />} />
+      </Routes>
+      <UploadDrawer />
+    </div>
+  );
+};
+
 /**
- * App Content Component enforcing authentication gates and layout wrappers.
+ * Authenticated Vault App Component enforcing Cognito session gates and vault onboarding.
  */
-const AppContent = () => {
+const AuthenticatedVaultApp = () => {
   const { user, userProfile, loading, signOut } = useAuth();
 
   // Render initial loading pulse while checking Cognito session
@@ -66,19 +82,14 @@ const AppContent = () => {
   }
 
   return (
-    <div className="min-h-screen bg-heritage-black text-heritage-parchment selection:bg-heritage-gold selection:text-heritage-black">
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/upload" element={<ConsumerUpload />} />
-        <Route path="/details" element={<MediaDetails />} />
-        <Route path="/player" element={<PlayerPage />} />
-        <Route path="/vault-admin" element={<VaultAdmin />} />
-        <Route path="/investors" element={<Investors />} />
-      </Routes>
-      <UploadDrawer />
-    </div>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/upload" element={<ConsumerUpload />} />
+      <Route path="/details" element={<MediaDetails />} />
+      <Route path="/player" element={<PlayerPage />} />
+      <Route path="/vault-admin" element={<VaultAdmin />} />
+    </Routes>
   );
-}
+};
 
 export default App;

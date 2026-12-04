@@ -15,6 +15,7 @@ import ConsumerUpload from './pages/ConsumerUpload';
 import Auth from './pages/Auth';
 import VaultOnboarding from './pages/VaultOnboarding';
 import VaultAdmin from './pages/VaultAdmin';
+import Investors from './pages/Investors';
 import Navbar from './components/AppNavbar';
 import UploadDrawer from './components/UploadDrawer';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -73,6 +74,7 @@ const AppContent = () => {
         <Route path="/details" element={<MediaDetails />} />
         <Route path="/player" element={<PlayerPage />} />
         <Route path="/vault-admin" element={<VaultAdmin />} />
+        <Route path="/investors" element={<Investors />} />
       </Routes>
       <UploadDrawer />
     </div>

@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import androidx.core.content.edit
 
 /**
  * ============================================================================
@@ -23,10 +24,6 @@ class ThemeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setDarkTheme(isDark: Boolean) {
         _isDarkTheme.value = isDark
-        prefs.edit().putBoolean("is_dark_theme", isDark).apply()
-    }
-
-    fun toggleTheme() {
-        setDarkTheme(!_isDarkTheme.value)
+        prefs.edit { putBoolean("is_dark_theme", isDark) }
     }
 }

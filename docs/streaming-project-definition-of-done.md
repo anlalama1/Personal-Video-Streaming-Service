@@ -192,6 +192,10 @@ The project is **done** when all of the following are true:
 - [x] **Android Persistent Theme ViewModel**: Created `ThemeViewModel.kt` to persist light/dark theme preference in Android `SharedPreferences` and expose reactive `isDarkTheme` StateFlow to Compose layout roots.
 - [x] **Profile Settings Switch (Android App)**: Added "Light Mode Theme" toggle switch exclusively inside the Vault Admin / Profile Settings screen (`VaultAdminScreen.kt`).
 - [x] **Profile Settings Switch (Web Viewer)**: Added Light Mode Theme toggle switch inside the Account Details Modal (`AppNavbar.tsx`), persisting in `localStorage` and dynamically applying CSS `light-theme` class to root HTML elements.
+
+### Milestone 40 — Investor Pitch & SaaS Unit Economics Deck Page
+- [x] **Investor Pitch Page (`/investors`)**: Provisioned `Investors.tsx` in `app-viewer`, articulating market vision, product pillars, subscription pricing matrix, interactive MRR/ARR revenue simulator, and GitHub repository due diligence link.
+- [x] **Route & Navigation Binding**: Registered `/investors` route in `App.tsx` and added an Investor Deck entry in `AppNavbar.tsx`.
 - [x] **Safety Handshake Protocol**: Enforced mandatory confirmation payload key (`confirmReset: "CONFIRM_SYSTEM_FACTORY_RESET_ALEXANDRIA"`), aborting without execution if missing.
 - [x] **Multi-Resource Purging**: Recursively purges all objects across S3 buckets (`SOURCE`, `THUMBNAIL`, `DEST`), DynamoDB `VideoMetadataTable`, and Cognito User Pools.
 - [x] **API Gateway Route Isolation**: Isolated reset Lambda from public API Gateway routes, requiring manual invocation via AWS CLI or AWS Console.

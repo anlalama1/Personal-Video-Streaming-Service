@@ -1160,6 +1160,14 @@ This document tracks the high-level collaboration between the human developer an
     - Placed "Light Mode Theme" toggle switches exclusively inside User Profile settings screens ([`VaultAdminScreen.kt`](file:///I:/Android%20Projects/app/src/main/java/com/portfolio/videostreaming/ui/VaultAdminScreen.kt) on Android and [`AppNavbar.tsx`](file:///I:/Android%20Projects/app-viewer/src/components/AppNavbar.tsx) on Web), preserving top navigation bar real estate.
 - **Outcome**: Delivered seamless, persistent Light/Dark theme switching across mobile and web clients.
 
+### 138. Milestone 40: Investor Pitch & SaaS Unit Economics Deck Page (Oct 8, 2026)
+- **Challenge**: Non-technical investors lacked a dedicated, plain-language pitch overview explaining Alexandria+'s product value, tiered subscription economics, interactive financial projections, and open-source architecture.
+- **AI Contribution**: 
+    - Provisioned `Investors.tsx` in [`app-viewer`](file:///I:/Android%20Projects/app-viewer/src/pages/Investors.tsx), articulating the market opportunity, product pillars, subscription pricing matrix (2GB Free to 5TB Museum tiers), and technical due diligence links.
+    - Built an interactive SaaS financial simulator allowing investors to adjust customer volume (1k to 100k vaults) and ARPU ($8.99 to $49.99) to view live MRR, ARR, FinOps infrastructure costs, and gross margins (>82%).
+    - Bound `/investors` route in [`App.tsx`](file:///I:/Android%20Projects/app-viewer/src/App.tsx) and added a link in [`AppNavbar.tsx`](file:///I:/Android%20Projects/app-viewer/src/components/AppNavbar.tsx).
+- **Outcome**: Delivered a professional, interactive Investor Pitch & Unit Economics deck for non-technical partners and VCs.
+
 ## Future Work / Stretch Goals
 - **Custom Media Engine**: Implement a low-level renderer using `MediaCodec` and `AudioTrack` to demonstrate deep internal knowledge of video synchronization.
 - **ABR & Codec Overlays**: Implement real-time monitoring of bitrate and codec switching to prove deep HLS/DASH expertise.

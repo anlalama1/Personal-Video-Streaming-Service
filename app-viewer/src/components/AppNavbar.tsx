@@ -10,7 +10,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { User, LogOut, Key, Mail, ShieldCheck, X, Copy, Sparkles, HelpCircle, Search, Film, Sun } from 'lucide-react';
+import { User, LogOut, Key, Mail, ShieldCheck, X, Copy, Sparkles, HelpCircle, Search, Film, Sun, DollarSign } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api';
 
@@ -391,6 +391,18 @@ const Navbar = () => {
                   />
                   <div className="w-9 h-5 bg-heritage-black border border-heritage-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-heritage-parchment after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-heritage-gold"></div>
                 </label>
+              </div>
+
+              {/* Investor Deck Link */}
+              <div className="pt-3 border-t border-heritage-800/80 flex items-center justify-between">
+                <Link
+                  to="/investors"
+                  onClick={() => setShowAccountModal(false)}
+                  className="flex items-center gap-1.5 text-[10px] font-sans font-black uppercase tracking-wider text-heritage-gold hover:underline"
+                >
+                  <DollarSign size={12} />
+                  <span>Investor Overview &amp; SaaS Economics</span>
+                </Link>
               </div>
             </div>
 

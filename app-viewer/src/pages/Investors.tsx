@@ -94,6 +94,7 @@ interface ScreenshotItem {
   tag: string;
   desc: string;
   badge: string;
+  imageSrc?: string;
   mockUI: React.ReactNode;
 }
 
@@ -103,6 +104,7 @@ const MOBILE_SCREENSHOTS: ScreenshotItem[] = [
     title: 'Cinematic Category Rows',
     tag: 'Multi-Genre HLS Discovery',
     badge: 'Mobile Home Catalog',
+    imageSrc: '/screenshots/home.jpg',
     desc: 'Netflix-style horizontal category rows dynamically grouped by Heritage Genres (Recently Added, Holidays & Birthdays, Daily Life).',
     mockUI: (
       <div className="bg-[#0C0A09] text-[#FAF7F5] p-4 rounded-2xl font-sans text-left space-y-3 border border-stone-800">
@@ -132,6 +134,7 @@ const MOBILE_SCREENSHOTS: ScreenshotItem[] = [
     title: 'Automated Local Media Picker',
     tag: 'Camera Roll Ingestion',
     badge: 'Mobile Media Selector',
+    imageSrc: '/screenshots/picker.jpg',
     desc: 'Local media scanner generating 1080p keyframe thumbnails with bulk multi-selection (0 of 190 videos selected).',
     mockUI: (
       <div className="bg-[#0C0A09] text-[#FAF7F5] p-4 rounded-2xl font-sans text-left space-y-3 border border-stone-800">
@@ -155,6 +158,7 @@ const MOBILE_SCREENSHOTS: ScreenshotItem[] = [
     title: 'AI Vision Review Queue',
     tag: 'Bedrock LLM Auto-Indexing',
     badge: 'Review Board Intake',
+    imageSrc: '/screenshots/review.jpg',
     desc: 'Bedrock multimodal AI extracts titles, synopses, and tags from 3x3 keyframe grids awaiting 1-tap human approval.',
     mockUI: (
       <div className="bg-[#0C0A09] text-[#FAF7F5] p-4 rounded-2xl font-sans text-left space-y-3 border border-stone-800">
@@ -180,6 +184,7 @@ const MOBILE_SCREENSHOTS: ScreenshotItem[] = [
     title: 'Vault Administration',
     tag: 'Multi-Tenant Governance',
     badge: 'Roster & Catalog Admin',
+    imageSrc: '/screenshots/admin.jpg',
     desc: 'Roster management, pending membership request approvals, admin promotion, and metadata editing.',
     mockUI: (
       <div className="bg-[#0C0A09] text-[#FAF7F5] p-4 rounded-2xl font-sans text-left space-y-3 border border-stone-800">
@@ -207,6 +212,7 @@ const MOBILE_SCREENSHOTS: ScreenshotItem[] = [
     title: 'AWS Zero-Training Guarantee',
     tag: 'Enterprise Privacy Guard',
     badge: 'AI Safety Modal',
+    imageSrc: '/screenshots/privacy.jpg',
     desc: 'Enterprise security disclosure assuring families that personal media is 100% private and never used to train public AI models.',
     mockUI: (
       <div className="bg-[#0C0A09] text-[#FAF7F5] p-4 rounded-2xl font-sans text-left space-y-3 border border-amber-500/40">
@@ -228,6 +234,7 @@ const MOBILE_SCREENSHOTS: ScreenshotItem[] = [
     title: 'Family Member Profile',
     tag: 'Vault Partition & Settings',
     badge: 'Account Details',
+    imageSrc: '/screenshots/profile.jpg',
     desc: 'Partition key sharing (G5HYDK), authenticated account email display, and one-tap AI mode toggling.',
     mockUI: (
       <div className="bg-[#0C0A09] text-[#FAF7F5] p-4 rounded-2xl font-sans text-left space-y-3 border border-stone-800">
@@ -415,9 +422,21 @@ export const Investors: React.FC = () => {
                 </span>
               </div>
 
-              {/* Mock UI Frame */}
-              <div className="p-1 bg-gradient-to-b from-heritage-gold/20 to-transparent rounded-2xl">
-                {shot.mockUI}
+              {/* Real Mobile Screenshot Image or Mock UI Fallback */}
+              <div className="p-1 bg-gradient-to-b from-heritage-gold/20 to-transparent rounded-2xl overflow-hidden min-h-[220px] flex items-center justify-center">
+                {shot.imageSrc ? (
+                  <img
+                    src={shot.imageSrc}
+                    alt={shot.title}
+                    className="w-full h-auto max-h-[380px] object-cover object-top rounded-xl shadow-lg border border-heritage-gold/30 group-hover:scale-102 transition-transform duration-300"
+                    onError={(e) => {
+                      // Fallback to inline mock UI if image file is not found in public folder
+                      (e.target as HTMLElement).style.display = 'none';
+                    }}
+                  />
+                ) : (
+                  shot.mockUI
+                )}
               </div>
 
               <div className="space-y-1">
@@ -451,8 +470,19 @@ export const Investors: React.FC = () => {
               <p className="text-xs text-heritage-gold font-mono">{selectedScreenshot.tag}</p>
             </div>
 
-            <div className="p-2 bg-heritage-black border border-heritage-gold/30 rounded-2xl shadow-inner">
-              {selectedScreenshot.mockUI}
+            <div className="p-2 bg-heritage-black border border-heritage-gold/30 rounded-2xl shadow-inner max-h-[60vh] overflow-y-auto flex items-center justify-center">
+              {selectedScreenshot.imageSrc ? (
+                <img
+                  src={selectedScreenshot.imageSrc}
+                  alt={selectedScreenshot.title}
+                  className="w-full h-auto max-h-[500px] object-contain rounded-xl shadow-2xl"
+                  onError={(e) => {
+                    (e.target as HTMLElement).style.display = 'none';
+                  }}
+                />
+              ) : (
+                selectedScreenshot.mockUI
+              )}
             </div>
 
             <p className="text-xs text-heritage-400 leading-relaxed border-t border-heritage-800 pt-4">
@@ -468,6 +498,65 @@ export const Investors: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* 2d. Try It Yourself & Live Interactive Demos */}
+      <div className="bg-gradient-to-r from-heritage-900 to-heritage-black border border-heritage-gold/40 rounded-3xl p-8 lg:p-12 space-y-8 shadow-2xl">
+        <div className="text-center space-y-2 max-w-2xl mx-auto">
+          <span className="text-xs font-black uppercase tracking-widest text-heritage-gold flex items-center justify-center gap-2">
+            <Sparkles size={16} /> Interactive Product Demos
+          </span>
+          <h2 className="text-2xl lg:text-3xl font-black uppercase text-heritage-parchment">
+            Try Alexandria+ Yourself
+          </h2>
+          <p className="text-xs text-heritage-400 leading-relaxed">
+            Experience our production applications firsthand. Test the desktop web viewer in your browser or install the native Android APK onto your mobile device.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-heritage-black p-6 rounded-2xl border border-heritage-800 space-y-4 flex flex-col justify-between">
+            <div className="space-y-2">
+              <span className="text-[10px] font-black uppercase tracking-widest text-heritage-gold bg-heritage-gold/10 px-2.5 py-1 rounded-full border border-heritage-gold/20 inline-block">
+                Web Application
+              </span>
+              <h3 className="text-lg font-black text-heritage-parchment uppercase">Desktop Web Viewer</h3>
+              <p className="text-xs text-heritage-400 leading-relaxed">
+                Experience "The Scroll" desktop streaming engine featuring adaptive HLS video playback, multi-keyword search, and vault administration.
+              </p>
+            </div>
+            <a
+              href="https://www.alexandria-plus.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 bg-heritage-gold text-heritage-black font-black px-6 py-3.5 rounded-xl hover:bg-heritage-gold/90 transition-all text-xs uppercase tracking-wider shadow-lg shadow-heritage-gold/10"
+            >
+              <span>Launch Web Viewer</span>
+              <ExternalLink size={14} />
+            </a>
+          </div>
+
+          <div className="bg-heritage-black p-6 rounded-2xl border border-heritage-800 space-y-4 flex flex-col justify-between">
+            <div className="space-y-2">
+              <span className="text-[10px] font-black uppercase tracking-widest text-heritage-sunset bg-heritage-sunset/10 px-2.5 py-1 rounded-full border border-heritage-sunset/20 inline-block">
+                Native Android App
+              </span>
+              <h3 className="text-lg font-black text-heritage-parchment uppercase">Android App Download</h3>
+              <p className="text-xs text-heritage-400 leading-relaxed">
+                Download the latest Android APK to test camera roll media ingestion, Media3 ExoPlayer playback, and Bedrock AI auto-indexing on mobile.
+              </p>
+            </div>
+            <a
+              href="https://alexandria-plus.com/download/latest-beta.apk"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 bg-heritage-sunset text-heritage-black font-black px-6 py-3.5 rounded-xl hover:bg-heritage-sunset/90 transition-all text-xs uppercase tracking-wider shadow-lg shadow-heritage-sunset/10"
+            >
+              <span>Download Android Beta APK</span>
+              <ExternalLink size={14} />
+            </a>
+          </div>
+        </div>
+      </div>
 
       {/* 3. Tiered SaaS Subscription Matrix */}
       <div className="space-y-8">

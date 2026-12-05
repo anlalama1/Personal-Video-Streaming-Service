@@ -215,6 +215,10 @@ The project is **done** when all of the following are true:
 ### Milestone 45 — Native Mobile App & Feature Screenshot Gallery
 - [x] **Live Product Showcase Section (`/investors`)**: Added `MOBILE_SCREENSHOTS` gallery to `Investors.tsx` in `app-viewer`, showcasing 6 core native Android product features (Cinematic Category Rows, Local Media Picker, AI Vision Review Queue, Vault Administration, AWS Zero-Training Privacy Guarantee, and Family Member Profiles).
 - [x] **Interactive Full-Screen Lightbox Modal**: Integrated full-screen preview lightbox modal with detailed feature annotations and tech stack tags for potential investors.
+
+### Milestone 46 — "Try It Yourself" Interactive Demo Links & .jpg Asset Binding
+- [x] **"Try It Yourself" Section (`/investors`)**: Added a dedicated live demo card section directly after the Mobile Screenshot Gallery on `Investors.tsx`, featuring direct CTA links for the Desktop Web Viewer (`https://www.alexandria-plus.com/`) and Android Beta APK download (`https://alexandria-plus.com/download/latest-beta.apk`).
+- [x] **Real Asset Extension Binding (.jpg)**: Updated `MOBILE_SCREENSHOTS` image sources in `Investors.tsx` from `.png` to `.jpg` (`home.jpg`, `daily_life.jpg`, `picker.jpg`, `review.jpg`, `admin.jpg`, `privacy.jpg`, `profile.jpg`).
 - [x] **Safety Handshake Protocol**: Enforced mandatory confirmation payload key (`confirmReset: "CONFIRM_SYSTEM_FACTORY_RESET_ALEXANDRIA"`), aborting without execution if missing.
 - [x] **Multi-Resource Purging**: Recursively purges all objects across S3 buckets (`SOURCE`, `THUMBNAIL`, `DEST`), DynamoDB `VideoMetadataTable`, and Cognito User Pools.
 - [x] **API Gateway Route Isolation**: Isolated reset Lambda from public API Gateway routes, requiring manual invocation via AWS CLI or AWS Console.

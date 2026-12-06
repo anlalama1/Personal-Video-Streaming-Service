@@ -2,27 +2,37 @@
  * ============================================================================
  * CloudWatch Observability & Telemetry Infrastructure Stack
  * ============================================================================
- * Architecture Pattern: Unified CloudWatch Observability & Automated Alarms.
+ * Architecture Pattern: Unified CloudWatch Observability, Alarms & Business KPIs.
  *
  * Enterprise Decision Rationale:
- * Combines graph widgets, log insights query widgets, and metric alarms into a
- * single mission-control dashboard. Automatically alerts on pipeline failures.
+ * Centralizes operational telemetry, log insights queries, pipeline error alarms,
+ * and automated Business KPI reporting (scheduled 15-minute reporter Lambda)
+ * into CloudWatch dashboards.
  */
 
 import * as cdk from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
 import * as logs from 'aws-cdk-lib/aws-logs';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
+import * as s3 from 'aws-cdk-lib/aws-s3';
+import * as iam from 'aws-cdk-lib/aws-iam';
+import * as events from 'aws-cdk-lib/aws-events';
+import * as eventsTargets from 'aws-cdk-lib/aws-events-targets';
+import * as path from 'path';
 
 interface ObservabilityStackProps extends cdk.StackProps {
   logGroup: logs.ILogGroup;
+  table: dynamodb.ITable;
+  mediaBucket: s3.IBucket;
 }
 
 export class ObservabilityStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props: ObservabilityStackProps) {
     super(scope, id, props);
 
-    // Create CloudWatch Operational Dashboard
+    // 1. Operational Dashboard: StreamingService-Modular-Overview
     const dashboard = new cloudwatch.Dashboard(this, 'StreamingServiceDashboard', {
       dashboardName: 'StreamingService-Modular-Overview',
     });
@@ -117,5 +127,88 @@ export class ObservabilityStack extends cdk.Stack {
       width: 24,
       height: 6
     }));
+
+    // 2. Business KPI Reporter Scheduled Lambda & CloudWatch Dashboard
+    const kpiReporterLambda = new lambda.Function(this, 'KpiReporterLambda', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'kpiReporter.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '../lambda')),
+      timeout: cdk.Duration.minutes(2),
+      environment: {
+        TABLE_NAME: props.table.tableName,
+        SOURCE_BUCKET_NAME: props.mediaBucket.bucketName,
+      },
+    });
+
+    props.table.grantReadData(kpiReporterLambda);
+    props.mediaBucket.grantRead(kpiReporterLambda);
+    kpiReporterLambda.addToRolePolicy(new iam.PolicyStatement({
+      actions: ['cloudwatch:PutMetricData'],
+      resources: ['*'],
+    }));
+
+    // Schedule 15-minute EventBridge rule
+    const kpiScheduleRule = new events.Rule(this, 'KpiScheduleRule', {
+      schedule: events.Schedule.rate(cdk.Duration.minutes(15)),
+      description: 'Triggers Business KPI Reporter Lambda every 15 minutes to publish metrics to CloudWatch',
+    });
+
+    kpiScheduleRule.addTarget(new eventsTargets.LambdaFunction(kpiReporterLambda));
+
+    // CloudWatch Business KPI Dashboard: Alexandria-Business-KPIs
+    const kpiDashboard = new cloudwatch.Dashboard(this, 'BusinessKpiDashboard', {
+      dashboardName: 'Alexandria-Business-KPIs',
+    });
+
+    const metricVaults = new cloudwatch.Metric({
+      namespace: 'Alexandria/BusinessKPIs',
+      metricName: 'TotalVaultsCreated',
+      statistic: 'Maximum',
+      period: cdk.Duration.minutes(15),
+    });
+
+    const metricEmails = new cloudwatch.Metric({
+      namespace: 'Alexandria/BusinessKPIs',
+      metricName: 'TotalRegisteredEmails',
+      statistic: 'Maximum',
+      period: cdk.Duration.minutes(15),
+    });
+
+    const metricStorageGB = new cloudwatch.Metric({
+      namespace: 'Alexandria/BusinessKPIs',
+      metricName: 'TotalS3StorageGB',
+      statistic: 'Maximum',
+      period: cdk.Duration.minutes(15),
+    });
+
+    const metricAvgStorageGB = new cloudwatch.Metric({
+      namespace: 'Alexandria/BusinessKPIs',
+      metricName: 'AverageS3StoragePerVaultGB',
+      statistic: 'Maximum',
+      period: cdk.Duration.minutes(15),
+    });
+
+    kpiDashboard.addWidgets(
+      new cloudwatch.GraphWidget({
+        title: 'Total Vaults Created',
+        left: [metricVaults],
+        width: 12,
+      }),
+      new cloudwatch.GraphWidget({
+        title: 'Total Registered Emails',
+        left: [metricEmails],
+        width: 12,
+      }),
+      new cloudwatch.GraphWidget({
+        title: 'Total S3 Media Storage (GB)',
+        left: [metricStorageGB],
+        width: 12,
+      }),
+      new cloudwatch.GraphWidget({
+        title: 'Average Storage Per Vault (GB)',
+        left: [metricAvgStorageGB],
+        width: 12,
+      })
+    );
   }
 }

@@ -219,6 +219,10 @@ The project is **done** when all of the following are true:
 ### Milestone 46 — "Try It Yourself" Interactive Demo Links & .jpg Asset Binding
 - [x] **"Try It Yourself" Section (`/investors`)**: Added a dedicated live demo card section directly after the Mobile Screenshot Gallery on `Investors.tsx`, featuring direct CTA links for the Desktop Web Viewer (`https://www.alexandria-plus.com/`) and Android Beta APK download (`https://alexandria-plus.com/download/latest-beta.apk`).
 - [x] **Real Asset Extension Binding (.jpg)**: Updated `MOBILE_SCREENSHOTS` image sources in `Investors.tsx` from `.png` to `.jpg` (`home.jpg`, `daily_life.jpg`, `picker.jpg`, `review.jpg`, `admin.jpg`, `privacy.jpg`, `profile.jpg`).
+
+### Milestone 47 — Business KPI Dashboard & CloudWatch Reporter Lambda (ObservabilityStack)
+- [x] **Scheduled Business KPI Reporter (`kpiReporter.js`)**: Implemented a Node.js 22.x Lambda executing every 15 minutes via EventBridge (`rate(15 minutes)`), aggregating DynamoDB Single-Table family vaults and user emails, summing S3 media storage in Gigabytes (GB), and publishing metrics to CloudWatch namespace `Alexandria/BusinessKPIs`.
+- [x] **Observability Stack Decoupling (`ObservabilityStack.ts`)**: Encapsulated `kpiReporterLambda`, EventBridge schedule rules, and `Alexandria-Business-KPIs` CloudWatch Dashboard construct cleanly inside `ObservabilityStack.ts`, maintaining strict CDK stack boundary separation.
 - [x] **Safety Handshake Protocol**: Enforced mandatory confirmation payload key (`confirmReset: "CONFIRM_SYSTEM_FACTORY_RESET_ALEXANDRIA"`), aborting without execution if missing.
 - [x] **Multi-Resource Purging**: Recursively purges all objects across S3 buckets (`SOURCE`, `THUMBNAIL`, `DEST`), DynamoDB `VideoMetadataTable`, and Cognito User Pools.
 - [x] **API Gateway Route Isolation**: Isolated reset Lambda from public API Gateway routes, requiring manual invocation via AWS CLI or AWS Console.

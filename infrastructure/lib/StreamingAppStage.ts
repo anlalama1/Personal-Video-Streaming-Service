@@ -84,7 +84,9 @@ export class StreamingAppStage extends cdk.Stage {
 
     new ObservabilityStack(this, 'ObservabilityStack', {
       env,
-      logGroup: api.logGroup
+      logGroup: api.logGroup,
+      table: database.table,
+      mediaBucket: storage.mediaBucket,
     });
 
     // System Governance Stack with dual user pool purge grants

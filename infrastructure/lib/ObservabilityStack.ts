@@ -185,29 +185,29 @@ export class ObservabilityStack extends cdk.Stack {
       namespace: 'Alexandria/BusinessKPIs',
       metricName: 'AverageS3StoragePerVaultGB',
       statistic: 'Maximum',
-      period: cdk.Duration.minutes(15),
+      period: cdk.Duration.hours(1),
     });
 
     kpiDashboard.addWidgets(
       new cloudwatch.SingleValueWidget({
         title: 'Total Vaults Created',
         metrics: [metricVaults],
-        width: 6,
+        width: 12,
       }),
       new cloudwatch.SingleValueWidget({
         title: 'Total Registered Emails',
         metrics: [metricEmails],
-        width: 6,
+        width: 12,
       }),
       new cloudwatch.SingleValueWidget({
         title: 'Total S3 Media Storage (GB)',
         metrics: [metricStorageGB],
-        width: 6,
+        width: 12,
       }),
       new cloudwatch.SingleValueWidget({
         title: 'Average Storage Per Vault (GB)',
         metrics: [metricAvgStorageGB],
-        width: 6,
+        width: 12,
       })
     );
   }

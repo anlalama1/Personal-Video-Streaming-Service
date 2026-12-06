@@ -223,6 +223,14 @@ The project is **done** when all of the following are true:
 ### Milestone 47 — Business KPI Dashboard & CloudWatch Reporter Lambda (ObservabilityStack)
 - [x] **Scheduled Business KPI Reporter (`kpiReporter.js`)**: Implemented a Node.js 22.x Lambda executing every 15 minutes via EventBridge (`rate(15 minutes)`), aggregating DynamoDB Single-Table family vaults and user emails, summing S3 media storage in Gigabytes (GB), and publishing metrics to CloudWatch namespace `Alexandria/BusinessKPIs`.
 - [x] **Observability Stack Decoupling (`ObservabilityStack.ts`)**: Encapsulated `kpiReporterLambda`, EventBridge schedule rules, and `Alexandria-Business-KPIs` CloudWatch Dashboard construct cleanly inside `ObservabilityStack.ts`, maintaining strict CDK stack boundary separation.
+
+### Milestone 48 — Competitive Comparison Matrix & Market Moat
+- [x] **Competitive Comparison Matrix (`/investors`)**: Added an 8-dimension feature matrix table to `Investors.tsx` in `app-viewer` directly comparing Alexandria+ against FamilyAlbum, Google/Apple Photos, and YouTube.
+- [x] **4 Strategic Advantage Cards**: Detailed core moats: Long-Form Family Heritage vs. Shorts/Reels, Intelligent Memory Catalog vs. Raw File Dump, AWS Zero-Training Privacy, and Local B2B Channel Partnerships ($0 CAC).
+
+### Milestone 49 — Public CloudWatch Business KPI Dashboard Embed & Link
+- [x] **Live Business KPI Telemetry Section (`/investors`)**: Integrated an interactive CloudWatch Public Dashboard iFrame and CTA button directly on `Investors.tsx` in `app-viewer`, placed between Tiered SaaS Subscriptions and the Financial Simulator.
+- [x] **Public Dashboard iFrame Embedding**: Embedded public dashboard URL (`Alexandria-Business-KPIs`) allowing potential investors to view live 15-minute operational telemetry (Total Vaults Created, Total Registered Emails, Total S3 Storage GB, Average Storage Per Vault GB) directly in the browser.
 - [x] **Safety Handshake Protocol**: Enforced mandatory confirmation payload key (`confirmReset: "CONFIRM_SYSTEM_FACTORY_RESET_ALEXANDRIA"`), aborting without execution if missing.
 - [x] **Multi-Resource Purging**: Recursively purges all objects across S3 buckets (`SOURCE`, `THUMBNAIL`, `DEST`), DynamoDB `VideoMetadataTable`, and Cognito User Pools.
 - [x] **API Gateway Route Isolation**: Isolated reset Lambda from public API Gateway routes, requiring manual invocation via AWS CLI or AWS Console.

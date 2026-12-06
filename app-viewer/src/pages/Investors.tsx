@@ -558,6 +558,133 @@ export const Investors: React.FC = () => {
         </div>
       </div>
 
+      {/* 2e. Competitive Matrix & Market Moat */}
+      <div className="bg-heritage-900 border border-heritage-gold/30 rounded-3xl p-8 lg:p-12 space-y-10 shadow-2xl">
+        <div className="text-center space-y-2 max-w-3xl mx-auto">
+          <span className="text-xs font-black uppercase tracking-widest text-heritage-gold flex items-center justify-center gap-2">
+            <Layers size={16} /> Market Positioning &amp; Moat Analysis
+          </span>
+          <h2 className="text-2xl lg:text-3xl font-black uppercase text-heritage-parchment">
+            Alexandria+ vs. Competitors
+          </h2>
+          <p className="text-xs text-heritage-400 leading-relaxed">
+            How Alexandria+ disrupts commodity cloud storage (Google/Apple), ad-supported public platforms (YouTube), and restrictive niche memory apps (FamilyAlbum).
+          </p>
+        </div>
+
+        {/* Feature Comparison Matrix Table */}
+        <div className="overflow-x-auto border border-heritage-800 rounded-2xl bg-heritage-black/80">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-heritage-800 bg-heritage-900/80 text-[11px] font-black uppercase text-heritage-gold font-mono">
+                <th className="p-4 min-w-[180px]">Feature Dimension</th>
+                <th className="p-4 min-w-[160px] text-heritage-gold bg-heritage-gold/10 border-x border-heritage-gold/30">Alexandria+</th>
+                <th className="p-4 min-w-[160px]">FamilyAlbum</th>
+                <th className="p-4 min-w-[160px]">Google / Apple Photos</th>
+                <th className="p-4 min-w-[160px]">YouTube</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-heritage-800/60 text-heritage-parchment">
+              <tr className="hover:bg-heritage-900/40">
+                <td className="p-4 font-bold text-heritage-parchment uppercase">Free Video Duration Cap</td>
+                <td className="p-4 font-black text-heritage-gold bg-heritage-gold/5 border-x border-heritage-gold/20">5 Minutes</td>
+                <td className="p-4 text-red-400 font-medium">2 Minutes <span className="text-[10px] block text-heritage-400">(Ad-Supported)</span></td>
+                <td className="p-4 text-heritage-400">Unlimited *(Storage Capped)*</td>
+                <td className="p-4 text-heritage-400">Unlimited *(Public Ad App)*</td>
+              </tr>
+              <tr className="hover:bg-heritage-900/40">
+                <td className="p-4 font-bold text-heritage-parchment uppercase">Max Video Length (Paid)</td>
+                <td className="p-4 font-black text-heritage-gold bg-heritage-gold/5 border-x border-heritage-gold/20">Unlimited <span className="text-[10px] block text-heritage-gold">(Full Recitals/Events)</span></td>
+                <td className="p-4 text-red-400 font-medium">10 Min Cap <span className="text-[10px] block text-heritage-400">($5.99/mo Premium)</span></td>
+                <td className="p-4 text-heritage-400">Unlimited</td>
+                <td className="p-4 text-heritage-400">Unlimited</td>
+              </tr>
+              <tr className="hover:bg-heritage-900/40">
+                <td className="p-4 font-bold text-heritage-parchment uppercase">TV &amp; Big Screen Streaming</td>
+                <td className="p-4 font-black text-heritage-gold bg-heritage-gold/5 border-x border-heritage-gold/20">Included <span className="text-[10px] block text-heritage-gold">(FireTV &amp; Web)</span></td>
+                <td className="p-4 text-red-400 font-medium">$10.99/mo <span className="text-[10px] block text-heritage-400">(Premium Pro Required)</span></td>
+                <td className="p-4 text-heritage-400">Included *(Chromecast/AirPlay)*</td>
+                <td className="p-4 text-heritage-400">Included</td>
+              </tr>
+              <tr className="hover:bg-heritage-900/40">
+                <td className="p-4 font-bold text-heritage-parchment uppercase">AI Vision Auto-Indexing</td>
+                <td className="p-4 font-black text-heritage-gold bg-heritage-gold/5 border-x border-heritage-gold/20">Multimodal Bedrock LLM <span className="text-[10px] block text-heritage-gold">(3x3 Keyframe Analysis)</span></td>
+                <td className="p-4 text-red-400">None</td>
+                <td className="p-4 text-heritage-400">Basic Object / Face Tags</td>
+                <td className="p-4 text-red-400">None *(Manual Titles)*</td>
+              </tr>
+              <tr className="hover:bg-heritage-900/40">
+                <td className="p-4 font-bold text-heritage-parchment uppercase">Searchable Memory Synopses</td>
+                <td className="p-4 font-black text-heritage-gold bg-heritage-gold/5 border-x border-heritage-gold/20">Automated AI Drafts <span className="text-[10px] block text-heritage-gold">(Titles, Tags, Genres)</span></td>
+                <td className="p-4 text-red-400">None</td>
+                <td className="p-4 text-red-400">None <span className="text-[10px] block text-heritage-400">(Unorganized File Dump)</span></td>
+                <td className="p-4 text-heritage-400">Manual Titles Only</td>
+              </tr>
+              <tr className="hover:bg-heritage-900/40">
+                <td className="p-4 font-bold text-heritage-parchment uppercase">Private Vault Governance</td>
+                <td className="p-4 font-black text-heritage-gold bg-heritage-gold/5 border-x border-heritage-gold/20">100% Cryptographic Isolation <span className="text-[10px] block text-heritage-gold">(Admin Approval Roster)</span></td>
+                <td className="p-4 text-heritage-400">Shared App Feed</td>
+                <td className="p-4 text-red-400">Single User Account <span className="text-[10px] block text-heritage-400">(No Vault Partitioning)</span></td>
+                <td className="p-4 text-red-400">Public or Unlisted <span className="text-[10px] block text-heritage-400">(No Vault Governance)</span></td>
+              </tr>
+              <tr className="hover:bg-heritage-900/40">
+                <td className="p-4 font-bold text-heritage-parchment uppercase">Privacy &amp; Safety Model</td>
+                <td className="p-4 font-black text-heritage-gold bg-heritage-gold/5 border-x border-heritage-gold/20">AWS Zero-Training <span className="text-[10px] block text-heritage-gold">(100% Private Vaults)</span></td>
+                <td className="p-4 text-red-400">Ad &amp; Data Tracking</td>
+                <td className="p-4 text-red-400">Ad Profiling &amp; Scanning</td>
+                <td className="p-4 text-red-400">Monetized Ad Platform</td>
+              </tr>
+              <tr className="hover:bg-heritage-900/40">
+                <td className="p-4 font-bold text-heritage-parchment uppercase">B2B Digitization Channel ($0 CAC)</td>
+                <td className="p-4 font-black text-heritage-gold bg-heritage-gold/5 border-x border-heritage-gold/20">Demetrius Partner Portal <span className="text-[10px] block text-heritage-gold">(70/30 Point-of-Sale Split)</span></td>
+                <td className="p-4 text-red-400">None</td>
+                <td className="p-4 text-red-400">None</td>
+                <td className="p-4 text-red-400">None</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        {/* 4 Strategic Advantage Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+          <div className="bg-heritage-black p-6 rounded-2xl border border-heritage-800 space-y-2">
+            <h3 className="text-sm font-black text-heritage-gold uppercase flex items-center gap-2">
+              <Film size={16} /> 1. Built for Long-Form Family Heritage (Not 15-Sec Shorts)
+            </h3>
+            <p className="text-xs text-heritage-400 leading-relaxed">
+              Unlike FamilyAlbum's 2-minute free cap and 10-minute paid limit, Alexandria+ supports full-length recitals, holiday archives, and multi-camera family films with no clip duration limits on paid tiers.
+            </p>
+          </div>
+
+          <div className="bg-heritage-black p-6 rounded-2xl border border-heritage-800 space-y-2">
+            <h3 className="text-sm font-black text-heritage-gold uppercase flex items-center gap-2">
+              <Cpu size={16} /> 2. Intelligent Living Memory Catalog vs. Raw File Dump
+            </h3>
+            <p className="text-xs text-heritage-400 leading-relaxed">
+              Google/Apple Photos store media as an un-indexed timeline grid. Alexandria+ uses Bedrock multimodal AI vision to automatically draft titles, synopses, and tags into structured Heritage Genres.
+            </p>
+          </div>
+
+          <div className="bg-heritage-black p-6 rounded-2xl border border-heritage-800 space-y-2">
+            <h3 className="text-sm font-black text-heritage-gold uppercase flex items-center gap-2">
+              <ShieldCheck size={16} /> 3. AWS Zero-Training Privacy vs. Big Tech Data Mining
+            </h3>
+            <p className="text-xs text-heritage-400 leading-relaxed">
+              Families refuse to upload personal memories to ad platforms that mine facial data. Alexandria+ guarantees 100% cryptographic isolation and zero model training via AWS Bedrock.
+            </p>
+          </div>
+
+          <div className="bg-heritage-black p-6 rounded-2xl border border-heritage-800 space-y-2">
+            <h3 className="text-sm font-black text-heritage-gold uppercase flex items-center gap-2">
+              <Store size={16} /> 4. Local B2B Digitization Channel ($0 CAC Moat)
+            </h3>
+            <p className="text-xs text-heritage-400 leading-relaxed">
+              While competitors rely heavily on paid consumer social ads, Alexandria+ acquires high-intent customers at checkout via local tape digitization shop partnerships.
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* 3. Tiered SaaS Subscription Matrix */}
       <div className="space-y-8">
         <div className="text-center space-y-2">
@@ -609,6 +736,42 @@ export const Investors: React.FC = () => {
               </div>
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* 3b. Live CloudWatch Business KPI Dashboard */}
+      <div className="bg-heritage-900 border border-heritage-gold/30 rounded-3xl p-8 lg:p-12 space-y-8 shadow-2xl">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-3xl">
+            <span className="text-xs font-black uppercase tracking-widest text-heritage-gold flex items-center gap-2">
+              <Activity size={16} /> Live AWS CloudWatch Observability
+            </span>
+            <h2 className="text-2xl lg:text-3xl font-black uppercase text-heritage-parchment">
+              Live Business KPI Telemetry
+            </h2>
+            <p className="text-xs text-heritage-400 leading-relaxed">
+              Real-time production metrics emitted every 15 minutes by our scheduled EventBridge Lambda (<code className="text-heritage-gold font-mono font-bold">kpiReporter.js</code>) directly to AWS CloudWatch, tracking Total Vaults Created, Total Registered Users, Total S3 Storage (GB), and Average Storage Per Vault.
+            </p>
+          </div>
+          <a
+            href="https://cloudwatch.amazonaws.com/dashboard.html?dashboard=Alexandria-Business-KPIs&context=eyJSIjoidXMtZWFzdC0xIiwiRCI6ImN3LWRiLTU3NTk5MjY2ODYxNiIsIlUiOiJ1cy1lYXN0LTFfMzRwN2trNE1QIiwiQyI6IjY1aHJmODhqcHI5bHU5aDNxb3Bzb24yYzBzIiwiSSI6InVzLWVhc3QtMTo4NDBiZjA4YS1hOTliLTQ3Y2ItYmJiZC1mMTg3NjJlNWNlNWUiLCJPIjoiYXJuOmF3czppYW06OjU3NTk5MjY2ODYxNjpyb2xlL3NlcnZpY2Utcm9sZS9DV0RCU2hhcmluZy1QdWJsaWNSZWFkT25seUFjY2Vzcy0yWUQzTEZYMCIsIk0iOiJQdWJsaWMifQ=="
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 bg-heritage-gold text-heritage-black font-black px-6 py-3.5 rounded-xl hover:bg-heritage-gold/90 transition-all text-xs uppercase tracking-wider shadow-lg shadow-heritage-gold/10 whitespace-nowrap shrink-0"
+          >
+            <span>Open Live AWS Dashboard</span>
+            <ExternalLink size={14} />
+          </a>
+        </div>
+
+        {/* Embedded Public Dashboard iFrame */}
+        <div className="relative w-full rounded-2xl border border-heritage-gold/30 overflow-hidden bg-heritage-black shadow-2xl h-[550px] lg:h-[650px]">
+          <iframe
+            src="https://cloudwatch.amazonaws.com/dashboard.html?dashboard=Alexandria-Business-KPIs&context=eyJSIjoidXMtZWFzdC0xIiwiRCI6ImN3LWRiLTU3NTk5MjY2ODYxNiIsIlUiOiJ1cy1lYXN0LTFfMzRwN2trNE1QIiwiQyI6IjY1aHJmODhqcHI5bHU5aDNxb3Bzb24yYzBzIiwiSSI6InVzLWVhc3QtMTo4NDBiZjA4YS1hOTliLTQ3Y2ItYmJiZC1mMTg3NjJlNWNlNWUiLCJPIjoiYXJuOmF3czppYW06OjU3NTk5MjY2ODYxNjpyb2xlL3NlcnZpY2Utcm9sZS9DV0RCU2hhcmluZy1QdWJsaWNSZWFkT25seUFjY2Vzcy0yWUQzTEZYMCIsIk0iOiJQdWJsaWMifQ=="
+            title="Alexandria-Business-KPIs Live CloudWatch Dashboard"
+            className="w-full h-full border-none rounded-2xl"
+            loading="lazy"
+          />
         </div>
       </div>
 

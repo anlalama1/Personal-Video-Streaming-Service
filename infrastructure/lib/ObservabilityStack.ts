@@ -189,25 +189,25 @@ export class ObservabilityStack extends cdk.Stack {
     });
 
     kpiDashboard.addWidgets(
-      new cloudwatch.GraphWidget({
+      new cloudwatch.SingleValueWidget({
         title: 'Total Vaults Created',
         left: [metricVaults],
-        width: 12,
+        width: 3,
       }),
-      new cloudwatch.GraphWidget({
+      new cloudwatch.SingleValueWidget({
         title: 'Total Registered Emails',
         left: [metricEmails],
-        width: 12,
+        width: 3,
       }),
-      new cloudwatch.GraphWidget({
+      new cloudwatch.SingleValueWidget({
         title: 'Total S3 Media Storage (GB)',
         left: [metricStorageGB],
-        width: 12,
+        width: 3,
       }),
-      new cloudwatch.GraphWidget({
+      new cloudwatch.SingleValueWidget({
         title: 'Average Storage Per Vault (GB)',
         left: [metricAvgStorageGB],
-        width: 12,
+        width: 3,
       })
     );
   }

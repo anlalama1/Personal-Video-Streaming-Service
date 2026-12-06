@@ -1217,6 +1217,20 @@ This document tracks the high-level collaboration between the human developer an
     - Provisioned `Alexandria-Business-KPIs` CloudWatch Dashboard in [`ObservabilityStack.ts`](file:///I:/Android%20Projects/infrastructure/lib/ObservabilityStack.ts) with 4 line-chart graph widgets (`TotalVaultsCreated`, `TotalRegisteredEmails`, `TotalS3StorageGB`, `AverageS3StoragePerVaultGB`), cleanly bound to `StreamingAppStage.ts`.
 - **Outcome**: Delivered automated 15-minute Business KPI monitoring and CloudWatch Dashboard provisioning inside `ObservabilityStack`.
 
+### 146. Milestone 48: Competitive Comparison Matrix & Market Moat (Oct 8, 2026)
+- **Challenge**: Potential investors needed a side-by-side comparison of Alexandria+ against incumbent cloud storage (Google/Apple Photos), ad-supported video sharing (YouTube), and niche memory apps (FamilyAlbum).
+- **AI Contribution**: 
+    - Built a responsive 8-dimension comparison matrix table in [`Investors.tsx`](file:///I:/Android%20Projects/app-viewer/src/pages/Investors.tsx) comparing Free Clip Caps (5 Min vs 2 Min), Paid Video Caps (Unlimited vs 10 Min), TV Casting, Bedrock AI Indexing, Private Vault Isolation, Privacy Guarantees, and B2B Shop Channels ($0 CAC).
+    - Detailed 4 strategic advantage cards articulating Alexandria+'s unique positioning for long-form family heritage.
+- **Outcome**: Delivered a clear competitive matrix and market moat analysis for investor due diligence.
+
+### 147. Milestone 49: Public CloudWatch Business KPI Dashboard Embed & Link (Oct 8, 2026)
+- **Challenge**: Investors viewing the `/investors` page needed live, verifiable telemetry on active platform metrics without logging into the AWS Console.
+- **AI Contribution**: 
+    - Embedded the public AWS CloudWatch Dashboard (`Alexandria-Business-KPIs`) iFrame in [`Investors.tsx`](file:///I:/Android%20Projects/app-viewer/src/pages/Investors.tsx), positioned directly between the Tiered SaaS Subscriptions and the Financial Simulator.
+    - Added an "Open Live AWS Dashboard" CTA button launching the full-screen CloudWatch dashboard in a new tab.
+- **Outcome**: Delivered live, verifiable AWS CloudWatch telemetry embedded directly on the investor pitch page.
+
 ## Future Work / Stretch Goals
 - **Custom Media Engine**: Implement a low-level renderer using `MediaCodec` and `AudioTrack` to demonstrate deep internal knowledge of video synchronization.
 - **ABR & Codec Overlays**: Implement real-time monitoring of bitrate and codec switching to prove deep HLS/DASH expertise.

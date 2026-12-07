@@ -37,6 +37,78 @@ const createTimestamp = () => {
 };
 
 /**
+ * Centralized Multi-Tenant Subscription Tier Registry & Token Bucket Helper
+ */
+const { SUBSCRIPTION_TIERS, getTierConfig, DEFAULT_FREE_TIER_ID, WEEKLY_RESET_MS } = require("./subscriptionConfig");
+
+async function checkAndManageVaultSubscription(familyId, durationSeconds) {
+    if (!familyId) return { allowAi: true, tokenExhausted: false };
+    const tableName = process.env.TABLE_NAME;
+    let subItem = null;
+    try {
+        const subResult = await ddb.send(new GetCommand({
+            TableName: tableName,
+            Key: { PK: `VAULT#${familyId}`, SK: "SUBSCRIPTION" },
+            ConsistentRead: true
+        }));
+        subItem = subResult.Item;
+    } catch (err) {
+        console.warn(`[VaultSubscription] Failed to fetch subscription for ${familyId}:`, err.message);
+    }
+
+    const tierId = subItem?.subscriptionTier || DEFAULT_FREE_TIER_ID;
+    const tierConfig = getTierConfig(tierId);
+    const maxDur = subItem?.maxVideoDurationSec ?? tierConfig.maxVideoDurationSec;
+
+    // 1. Enforce Clip Duration Cap
+    if (maxDur > 0 && durationSeconds > maxDur) {
+        throw new Error(`Video clip duration (${Math.round(durationSeconds)}s) exceeds your vault tier cap (${maxDur}s). Upgrade to Family Base for unlimited clip length.`);
+    }
+
+    // Unlimited AI tiers (Family Base, Collector, etc.)
+    if (tierConfig.aiTokensWeekly === -1) {
+        return { allowAi: true, tokenExhausted: false };
+    }
+
+    // 2. Token Bucket Management for Free Starter Tier
+    let tokens = subItem?.aiTokensRemaining ?? tierConfig.aiTokensWeekly;
+    let resetEpoch = subItem?.aiTokensResetEpochMs || (Date.now() + WEEKLY_RESET_MS);
+    const now = Date.now();
+
+    // Auto-replenish tokens every 7 days
+    if (now >= resetEpoch) {
+        tokens = tierConfig.aiTokensWeekly;
+        resetEpoch = now + WEEKLY_RESET_MS;
+        console.log(`[TokenBucket] Weekly 10-token replenishment triggered for Family Vault ${familyId}`);
+    }
+
+    // Check if tokens exhausted
+    if (tokens <= 0) {
+        console.warn(`[TokenBucket] AI tokens exhausted for Free Vault ${familyId} (0 remaining). Bypassing AI auto-titling.`);
+        return { allowAi: false, tokenExhausted: true };
+    }
+
+    // Decrement token count and update DynamoDB
+    tokens -= 1;
+    try {
+        await ddb.send(new UpdateCommand({
+            TableName: tableName,
+            Key: { PK: `VAULT#${familyId}`, SK: "SUBSCRIPTION" },
+            UpdateExpression: "SET aiTokensRemaining = :tokens, aiTokensResetEpochMs = :reset, subscriptionTier = :tier",
+            ExpressionAttributeValues: {
+                ":tokens": tokens,
+                ":reset": resetEpoch,
+                ":tier": tierId
+            }
+        }));
+    } catch (updErr) {
+        console.warn(`[TokenBucket] Failed to decrement AI token count for ${familyId}:`, updErr.message);
+    }
+
+    return { allowAi: true, tokenExhausted: false };
+}
+
+/**
  * Sanitizes raw filenames into URL-safe, lowercase video identifiers.
  */
 function sanitizeId(filename) {
@@ -132,6 +204,39 @@ async function analyzeVideoInLambda({ bucket, key, eTag, fileName, tenantId, fam
         const durationSeconds = Number(durationMatch[1]) * 3600 + Number(durationMatch[2]) * 60 + Number(durationMatch[3]);
         if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) {
             throw new Error(`FFmpeg returned an invalid video duration: ${durationMatch[0]}`);
+        }
+
+        // Subscription Tier & AI Token Bucket Check
+        const { allowAi, tokenExhausted } = await checkAndManageVaultSubscription(familyId, durationSeconds);
+
+        const thumbnailKey = `${tenantId}/${familyId}/${videoId}/thumbnail.jpg`;
+        await s3.send(new PutObjectCommand({
+            Bucket: process.env.THUMBNAIL_BUCKET,
+            Key: thumbnailKey,
+            Body: fs.readFileSync(thumbnailPath),
+            ContentType: "image/jpeg"
+        }));
+
+        // If AI tokens are exhausted, bypass Bedrock AI and place item into REVIEW_PENDING directly
+        if (!allowAi) {
+            const timestamp = createTimestamp();
+            const fallbackTitle = path.parse(fileName).name;
+            await ddb.send(new UpdateCommand({
+                TableName: process.env.TABLE_NAME,
+                Key: dbKey,
+                UpdateExpression: "SET thumbnailKey = :thumbnail, transcodeStatus = :status, title = :title, genre = :genre, aiTokenExhausted = :exhausted, lastUpdated = :updated, lastUpdatedEpochMs = :epoch REMOVE processingMode",
+                ExpressionAttributeValues: {
+                    ":thumbnail": thumbnailKey,
+                    ":status": "REVIEW_PENDING",
+                    ":title": fallbackTitle,
+                    ":genre": "Miscellaneous",
+                    ":exhausted": true,
+                    ":updated": timestamp.iso,
+                    ":epoch": timestamp.epochMs
+                }
+            }));
+            await dispatchReviewReadyNotification({ tenantId, familyId, videoId, title: fallbackTitle, thumbnailKey });
+            return;
         }
 
         const grid = spawnSync(ffmpegPath, [

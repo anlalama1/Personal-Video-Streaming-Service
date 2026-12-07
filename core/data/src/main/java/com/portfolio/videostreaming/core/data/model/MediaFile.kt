@@ -23,5 +23,6 @@ data class MediaFile(
     val familyId: String = "",
     val tenantId: String = "",
     val videoKey: String = "",
-    val lastUpdated: Long = 0L
+    val lastUpdated: Long = 0L,
+    val aiTokenExhausted: Boolean = false
 )

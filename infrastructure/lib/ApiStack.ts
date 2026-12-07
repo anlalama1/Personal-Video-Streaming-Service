@@ -173,6 +173,10 @@ export class ApiStack extends cdk.Stack {
     const vaultVideo = vaultVideos.addResource('{videoId}');
     vaultVideo.addMethod('PUT', scribeIntegration(), { authorizer: dualAuthorizer });
 
+    const subRes = vault.addResource('subscription');
+    subRes.addMethod('GET', scribeIntegration(), { authorizer: dualAuthorizer });
+    subRes.addResource('upgrade').addMethod('POST', scribeIntegration(), { authorizer: dualAuthorizer });
+
     const deviceToken = vault.addResource('device-token');
     deviceToken.addMethod('POST', scribeIntegration(), { authorizer: dualAuthorizer });
 

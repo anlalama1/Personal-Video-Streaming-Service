@@ -66,6 +66,37 @@ const toEpochMilliseconds = (value, epochMs) => {
 };
 
 /**
+ * Multi-Tenant Subscription Tier Registry & Resource Limits (Centralized Config)
+ */
+const { SUBSCRIPTION_TIERS, getTierConfig, DEFAULT_FREE_TIER_ID, WEEKLY_RESET_MS } = require("./subscriptionConfig");
+
+async function getVaultSubscription(familyId) {
+    if (!familyId) return getTierConfig(DEFAULT_FREE_TIER_ID);
+    try {
+        const result = await docClient.send(new GetCommand({
+            TableName: process.env.TABLE_NAME,
+            Key: { PK: `VAULT#${familyId}`, SK: "SUBSCRIPTION" },
+            ConsistentRead: true
+        }));
+        if (result.Item) {
+            const tierConfig = getTierConfig(result.Item.subscriptionTier);
+            return {
+                subscriptionTier: result.Item.subscriptionTier || DEFAULT_FREE_TIER_ID,
+                displayName: tierConfig.displayName,
+                maxStorageBytes: result.Item.maxStorageBytes || tierConfig.maxStorageBytes,
+                maxVideoDurationSec: result.Item.maxVideoDurationSec ?? tierConfig.maxVideoDurationSec,
+                aiTokensRemaining: result.Item.aiTokensRemaining ?? tierConfig.aiTokensWeekly,
+                aiTokensResetEpochMs: result.Item.aiTokensResetEpochMs || (Date.now() + WEEKLY_RESET_MS),
+                maxVaultMembers: result.Item.maxVaultMembers ?? tierConfig.maxVaultMembers
+            };
+        }
+    } catch (err) {
+        console.warn(`[getVaultSubscription] Could not fetch subscription for ${familyId}:`, err.message);
+    }
+    return getTierConfig(DEFAULT_FREE_TIER_ID);
+}
+
+/**
  * Main Lambda Entry Point (API Gateway Proxy Event Router)
  */
 exports.handler = async (event) => {
@@ -85,6 +116,10 @@ exports.handler = async (event) => {
         // Route matching logic
         if (path === '/catalog' && method === 'GET') {
             return await handleGetCatalog(event, tenantId, claims);
+        } else if (path === '/vault/subscription' && method === 'GET') {
+            return await handleGetVaultSubscription(event, tenantId, claims);
+        } else if (path === '/vault/subscription/upgrade' && method === 'POST') {
+            return await handleUpgradeSubscription(event, tenantId, claims);
         } else if (path === '/genres' && method === 'GET') {
             return await handleGetGenres(event, tenantId);
         } else if (path === '/genres' && method === 'POST') {
@@ -291,7 +326,76 @@ async function handleGetCatalog(event, tenantId, claims = {}) {
         };
     };
 
-    return response(200, items.map(mapToCdn).filter(i => i !== null));
+    const targetSubFamily = jwtFamilyId || (event.queryStringParameters?.familyId);
+    const subInfo = await getVaultSubscription(targetSubFamily);
+    const catalogItems = items.map(mapToCdn).filter(i => i !== null);
+
+    return {
+        statusCode: 200,
+        headers: {
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+            "Access-Control-Allow-Headers": "*",
+            "X-Subscription-Tier": subInfo.subscriptionTier,
+            "X-AI-Tokens-Remaining": String(subInfo.aiTokensRemaining),
+            "X-AI-Tokens-Reset-Epoch-Ms": String(subInfo.aiTokensResetEpochMs),
+            "X-Max-Video-Duration-Sec": String(subInfo.maxVideoDurationSec)
+        },
+        body: JSON.stringify(catalogItems)
+    };
+}
+
+async function handleGetVaultSubscription(event, tenantId, claims) {
+    const jwtFamilyId = claims['custom:familyId'];
+    const targetFamilyId = jwtFamilyId || (event.queryStringParameters?.familyId);
+    if (!targetFamilyId) {
+        return response(400, { error: "familyId is required" });
+    }
+    const subscription = await getVaultSubscription(targetFamilyId);
+    return response(200, subscription);
+}
+
+async function handleUpgradeSubscription(event, tenantId, claims) {
+    const familyId = await requireVaultAdmin(claims);
+    if (!familyId) {
+        return response(403, { error: "Vault administrator privileges are required to upgrade subscription plans." });
+    }
+
+    const { targetTier } = JSON.parse(event.body || "{}");
+    if (!targetTier || !SUBSCRIPTION_TIERS[targetTier]) {
+        return response(400, { error: "A valid targetTier is required (e.g., FAMILY_BASE, COLLECTOR_VAULT, LEGACY_ARCHIVE, ARCHIVAL_VAULT, MUSEUM_ESTATE)." });
+    }
+
+    const tierConfig = SUBSCRIPTION_TIERS[targetTier];
+    const timestamp = createTimestamp();
+
+    await docClient.send(new PutCommand({
+        TableName: process.env.TABLE_NAME,
+        Item: {
+            PK: `VAULT#${familyId}`,
+            SK: "SUBSCRIPTION",
+            familyId,
+            subscriptionTier: tierConfig.tierId,
+            maxStorageBytes: tierConfig.maxStorageBytes,
+            maxVideoDurationSec: tierConfig.maxVideoDurationSec,
+            aiTokensRemaining: tierConfig.aiTokensWeekly, // -1 for unlimited
+            aiTokensResetEpochMs: Date.now() + WEEKLY_RESET_MS,
+            maxVaultMembers: tierConfig.maxVaultMembers,
+            lastUpdated: timestamp.iso,
+            lastUpdatedEpochMs: timestamp.epochMs
+        }
+    }));
+
+    return response(200, {
+        success: true,
+        subscriptionTier: tierConfig.tierId,
+        displayName: tierConfig.displayName,
+        maxStorageBytes: tierConfig.maxStorageBytes,
+        maxVideoDurationSec: tierConfig.maxVideoDurationSec,
+        aiTokensRemaining: tierConfig.aiTokensWeekly,
+        maxVaultMembers: tierConfig.maxVaultMembers,
+        message: `Vault subscription successfully upgraded to ${tierConfig.displayName}.`
+    });
 }
 
 /**
@@ -1081,6 +1185,26 @@ async function handleCreateVault(claims) {
             },
             ConditionExpression: 'attribute_not_exists(PK)'
         }));
+
+        // Initialize Default Free Starter Subscription Metadata for New Vault
+        const defaultTier = getTierConfig(DEFAULT_FREE_TIER_ID);
+        const now = Date.now();
+        await docClient.send(new PutCommand({
+            TableName: tableName,
+            Item: {
+                PK: `VAULT#${familyId}`,
+                SK: 'SUBSCRIPTION',
+                familyId,
+                subscriptionTier: defaultTier.tierId,
+                maxStorageBytes: defaultTier.maxStorageBytes,
+                maxVideoDurationSec: defaultTier.maxVideoDurationSec,
+                aiTokensRemaining: defaultTier.aiTokensWeekly,
+                aiTokensResetEpochMs: now + WEEKLY_RESET_MS,
+                maxVaultMembers: defaultTier.maxVaultMembers,
+                createdAt: createTimestamp().iso
+            }
+        }));
+
         await cognitoClient.send(new AdminUpdateUserAttributesCommand({
             UserPoolId: process.env.CUSTOMER_USER_POOL_ID,
             Username: identity.username,

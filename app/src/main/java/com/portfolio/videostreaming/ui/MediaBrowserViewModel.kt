@@ -88,7 +88,8 @@ class MediaBrowserViewModel(application: Application) : AndroidViewModel(applica
                         familyId = dto.familyId,
                         tenantId = dto.tenantId,
                         videoKey = dto.videoKey,
-                        lastUpdated = dto.lastUpdated
+                        lastUpdated = dto.lastUpdated,
+                        aiTokenExhausted = dto.aiTokenExhausted == true
                     )
                 }
             } catch (e: Exception) {
@@ -128,7 +129,8 @@ class MediaBrowserViewModel(application: Application) : AndroidViewModel(applica
                         aiDescription = dto.aiDescription.orEmpty(),
                         familyId = dto.familyId,
                         tenantId = dto.tenantId,
-                        videoKey = dto.videoKey
+                        videoKey = dto.videoKey,
+                        aiTokenExhausted = dto.aiTokenExhausted == true
                     )
                 }
             } catch (e: Exception) {

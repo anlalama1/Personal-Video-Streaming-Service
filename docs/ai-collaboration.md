@@ -1231,6 +1231,53 @@ This document tracks the high-level collaboration between the human developer an
     - Added an "Open Live AWS Dashboard" CTA button launching the full-screen CloudWatch dashboard in a new tab.
 - **Outcome**: Delivered live, verifiable AWS CloudWatch telemetry embedded directly on the investor pitch page.
 
+### 148. Milestone 50: Multi-Tenant Vault Subscription Tier Enforcement & Token Bucket Engine (Oct 8, 2026)
+- **Challenge**: The backend needed to enforce subscription tier resource limits (storage caps, 5-minute clip duration limits, member roster caps, and weekly AI auto-titling token buckets).
+- **AI Contribution**: 
+    - Defined `SUBSCRIPTION_TIERS` registry in [`index.js`](file:///I:/Android%20Projects/infrastructure/lambda/index.js) and [`orchestrator.js`](file:///I:/Android%20Projects/infrastructure/lambda/orchestrator.js).
+    - Initialized default `FREE_STARTER` metadata (`2GB` storage, `300s` clip cap, `10` AI tokens/wk, `4` member cap) for new family vaults.
+    - Implemented a weekly token bucket auto-replenishment algorithm in `orchestrator.js` that resets tokens every 7 days, gracefully bypassing Bedrock AI vision when tokens are depleted (`aiTokenExhausted = true`).
+    - Enforced 5-minute clip duration limits and member roster caps during intake and member approvals.
+- **Outcome**: Delivered a multi-tenant subscription tier enforcement and token bucket engine across backend Lambda services.
+
+### 149. Milestone 51: Centralized Subscription Tier Configuration Module (Oct 8, 2026)
+- **Challenge**: Subscription tier parameters (storage caps, clip limits, AI token buckets, member caps) were duplicated across multiple Lambda services, creating maintenance overhead and drift risk.
+- **AI Contribution**: 
+    - Created [`subscriptionConfig.js`](file:///I:/Android%20Projects/infrastructure/lambda/subscriptionConfig.js) as a centralized single-source-of-truth module exporting `SUBSCRIPTION_TIERS`, `getTierConfig`, `DEFAULT_FREE_TIER_ID`, `WEEKLY_RESET_MS`, and `BYTES_TO_GIGABYTES`.
+    - Refactored [`index.js`](file:///I:/Android%20Projects/infrastructure/lambda/index.js) and [`orchestrator.js`](file:///I:/Android%20Projects/infrastructure/lambda/orchestrator.js) to import and reference these constants exclusively, eliminating hardcoded limit references across all serverless services.
+- **Outcome**: Centralized all SaaS subscription tier parameters and constants in a single, tuneable configuration file.
+
+### 150. Milestone 52: Weekly AI Token Bucket Counter in Web & Mobile Review Queues (Oct 8, 2026)
+- **Challenge**: Users on Free Starter vaults needed real-time visibility into their weekly AI metadata token balance (X / 10 remaining) across web and mobile clients.
+- **AI Contribution**: 
+    - Exposed `GET /vault/subscription` endpoint in [`index.js`](file:///I:/Android%20Projects/infrastructure/lambda/index.js) and [`ApiStack.ts`](file:///I:/Android%20Projects/infrastructure/lib/ApiStack.ts).
+    - Rendered an AI token balance banner in [`ConsumerUpload.tsx`](file:///I:/Android%20Projects/app-viewer/src/pages/ConsumerUpload.tsx) showing remaining weekly tokens and an Upgrade Plan link.
+    - Added `aiTokenExhausted` field mapping across [`MediaFile.kt`](file:///I:/Android%20Projects/core/data/src/main/java/com/portfolio/videostreaming/core/data/model/MediaFile.kt) and [`FamilyReviewPane.kt`](file:///I:/Android%20Projects/app/src/main/java/com/portfolio/videostreaming/ui/FamilyReviewPane.kt), displaying a Jetpack Compose notice card on mobile when tokens are depleted.
+- **Outcome**: Delivered real-time weekly AI token status indicators across web and mobile review queues.
+
+### 151. Milestone 53: Vault Admin Tier Upgrade Engine & Instant Testing Upgrades (Oct 8, 2026)
+- **Challenge**: Vault Administrators needed the ability to upgrade subscription plans (expanding storage, clip duration caps, member roster limits, and AI token buckets) across web and mobile admin interfaces.
+- **AI Contribution**: 
+    - Implemented `POST /vault/subscription/upgrade` route requiring `requireVaultAdmin(claims)` in [`index.js`](file:///I:/Android%20Projects/infrastructure/lambda/index.js) and [`ApiStack.ts`](file:///I:/Android%20Projects/infrastructure/lib/ApiStack.ts).
+    - Added Subscription Tier Card & Tier Upgrade Selection Modal in [`VaultAdmin.tsx`](file:///I:/Android%20Projects/app-viewer/src/pages/VaultAdmin.tsx) with "Instant Upgrade (Testing)" actions.
+    - Added `UpgradeSubscriptionRequest` DTO in [`StreamingApiService.kt`](file:///I:/Android%20Projects/core/data/src/main/java/com/portfolio/videostreaming/core/data/network/StreamingApiService.kt), and Subscription Tier Card & Jetpack Compose Tier Upgrade Dialog in [`VaultAdminScreen.kt`](file:///I:/Android%20Projects/app/src/main/java/com/portfolio/videostreaming/ui/VaultAdminScreen.kt).
+    - Updated AI token depletion warning banners in [`ConsumerUpload.tsx`](file:///I:/Android%20Projects/app-viewer/src/pages/ConsumerUpload.tsx) and [`FamilyReviewPane.kt`](file:///I:/Android%20Projects/app/src/main/java/com/portfolio/videostreaming/ui/FamilyReviewPane.kt) to inform users that Vault Admins can upgrade the plan to remove all limits.
+- **Outcome**: Delivered an end-to-end Vault Administrator subscription tier upgrade engine across web and mobile platforms.
+
+### 152. Milestone 54: Centralized Web Client Subscription Configuration Module (Oct 8, 2026)
+- **Challenge**: Pricing tier option definitions (`TIER_OPTIONS`) were duplicated across web viewer components (`VaultAdmin.tsx` and `Investors.tsx`), creating maintenance drift risk.
+- **AI Contribution**: 
+    - Created single-source-of-truth configuration module [`subscriptionConfig.ts`](file:///I:/Android%20Projects/app-viewer/src/config/subscriptionConfig.ts).
+    - Refactored [`VaultAdmin.tsx`](file:///I:/Android%20Projects/app-viewer/src/pages/VaultAdmin.tsx) and [`Investors.tsx`](file:///I:/Android%20Projects/app-viewer/src/pages/Investors.tsx) to import `TIER_OPTIONS` directly from `subscriptionConfig.ts`.
+- **Outcome**: Centralized all frontend web pricing tier options and feature lists in a single TypeScript configuration file.
+
+### 153. Milestone 55: Centralized Android Client Subscription Configuration Module (Oct 8, 2026)
+- **Challenge**: Subscription tier options (`val tiers`) in `VaultAdminScreen.kt` were hardcoded inline inside Jetpack Compose dialog functions.
+- **AI Contribution**: 
+    - Created Kotlin single-source-of-truth configuration object [`SubscriptionTier.kt`](file:///I:/Android%20Projects/core/data/src/main/java/com/portfolio/videostreaming/core/data/model/SubscriptionTier.kt) exporting `SubscriptionConfig.TIER_OPTIONS`.
+    - Refactored [`VaultAdminScreen.kt`](file:///I:/Android%20Projects/app/src/main/java/com/portfolio/videostreaming/ui/VaultAdminScreen.kt) to import `SubscriptionConfig.TIER_OPTIONS` directly.
+- **Outcome**: Centralized all Android mobile app subscription tier options in a single Kotlin configuration file inside the core data module.
+
 ## Future Work / Stretch Goals
 - **Custom Media Engine**: Implement a low-level renderer using `MediaCodec` and `AudioTrack` to demonstrate deep internal knowledge of video synchronization.
 - **ABR & Codec Overlays**: Implement real-time monitoring of bitrate and codec switching to prove deep HLS/DASH expertise.

@@ -119,8 +119,32 @@ fun FamilyReviewPane(
                 text = "Review and finalize metadata for your family memories.",
                 color = Stone400,
                 fontSize = 12.sp,
-                modifier = Modifier.padding(bottom = 16.dp)
+                modifier = Modifier.padding(bottom = 8.dp)
             )
+
+            if (reviewQueue.any { it.aiTokenExhausted }) {
+                Card(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = Stone900),
+                    border = BorderStroke(1.dp, Amber500)
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(
+                            text = "✨ Free Starter Weekly AI Token Notice",
+                            color = Amber500,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp
+                        )
+                        Text(
+                            text = "Weekly AI auto-titling tokens depleted (10/10 used). Uploads fall back to manual titling until the weekly reset. Vault Administrators can upgrade the vault subscription plan in Vault Settings to remove all limits.",
+                            color = Stone400,
+                            fontSize = 11.sp,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+                }
+            }
 
             if (isLoading && reviewQueue.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

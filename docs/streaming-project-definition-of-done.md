@@ -231,6 +231,33 @@ The project is **done** when all of the following are true:
 ### Milestone 49 — Public CloudWatch Business KPI Dashboard Embed & Link
 - [x] **Live Business KPI Telemetry Section (`/investors`)**: Integrated an interactive CloudWatch Public Dashboard iFrame and CTA button directly on `Investors.tsx` in `app-viewer`, placed between Tiered SaaS Subscriptions and the Financial Simulator.
 - [x] **Public Dashboard iFrame Embedding**: Embedded public dashboard URL (`Alexandria-Business-KPIs`) allowing potential investors to view live 15-minute operational telemetry (Total Vaults Created, Total Registered Emails, Total S3 Storage GB, Average Storage Per Vault GB) directly in the browser.
+
+### Milestone 50 — Multi-Tenant Vault Subscription Tier Enforcement & Token Bucket Engine
+- [x] **Subscription Tier Registry (`index.js` / `orchestrator.js`)**: Implemented `SUBSCRIPTION_TIERS` registry supporting 6 plans (`FREE_STARTER` 2GB / 5-min clip cap / 10 AI tokens/wk / 4 members, `FAMILY_BASE` 200GB / 20 members, `COLLECTOR_VAULT` 500GB / 100 members, `LEGACY_ARCHIVE` 1TB, `ARCHIVAL_VAULT` 2.5TB, `MUSEUM_ESTATE` 5TB).
+- [x] **Weekly AI Token Bucket Auto-Replenishment**: Built token bucket state manager in `orchestrator.js` that auto-replenishes 10 tokens every 7 days (`7 * 24 * 60 * 60 * 1000` ms). Bypasses Bedrock AI when tokens are exhausted and flags video for manual review (`aiTokenExhausted = true`).
+- [x] **5-Minute Clip Length Cap & Member Limits**: Enforces 300-second clip length cap and roster member caps (`maxVaultMembers`) during intake and member approvals.
+
+### Milestone 51 — Centralized Subscription Tier Configuration Module
+- [x] **Centralized Subscription Config (`subscriptionConfig.js`)**: Extracted all multi-tenant subscription tier quotas, storage limits, clip duration caps, weekly AI token bucket allocations, and member limits into a single-source-of-truth configuration module (`infrastructure/lambda/subscriptionConfig.js`).
+- [x] **Zero Hardcoded Limit References**: Refactored `index.js` and `orchestrator.js` to reference exported constants (`SUBSCRIPTION_TIERS`, `getTierConfig`, `DEFAULT_FREE_TIER_ID`, `WEEKLY_RESET_MS`, `BYTES_TO_GIGABYTES`) from `subscriptionConfig.js`, eliminating all hardcoded subscription limit references across the codebase.
+
+### Milestone 52 — Weekly AI Token Bucket Counter in Web & Mobile Review Queues
+- [x] **Subscription API Route (`GET /vault/subscription`)**: Registered `GET /vault/subscription` endpoint in `ApiStack.ts` and `index.js`, returning `subscriptionTier`, `aiTokensRemaining`, `aiTokensResetEpochMs`, and `maxVideoDurationSec`.
+- [x] **Web Viewer Review Queue Banner (`ConsumerUpload.tsx`)**: Renders reactive `Free Starter Tier: X / 10 AI Metadata Tokens Remaining This Week` banner with a direct link to `/investors` to upgrade.
+- [x] **Android App Token Notice (`FamilyReviewPane.kt` & `MediaFile.kt`)**: Added `aiTokenExhausted` boolean property across DTOs and Compose models, displaying a Jetpack Compose notice card on the mobile Review Board when weekly AI tokens are depleted.
+
+### Milestone 53 — Vault Admin Tier Upgrade Engine & Instant Testing Upgrades (Web & Mobile)
+- [x] **Backend Upgrade API (`POST /vault/subscription/upgrade`)**: Registered `POST /vault/subscription/upgrade` on API Gateway (`ApiStack.ts`) and `index.js`, requiring `requireVaultAdmin(claims)` to update vault subscription records in DynamoDB Single-Table (`PK = VAULT#<familyId>`, `SK = SUBSCRIPTION`).
+- [x] **Desktop Web Admin Tier Upgrade (`VaultAdmin.tsx` & `ConsumerUpload.tsx`)**: Added Subscription Tier Card & "Upgrade Vault Subscription" modal in `VaultAdmin.tsx` (admin-only) with "Instant Upgrade (Testing)" tier selection, and updated AI token warning messaging in `ConsumerUpload.tsx`.
+- [x] **Android Mobile Admin Tier Upgrade (`VaultAdminScreen.kt` & `FamilyReviewPane.kt`)**: Added `UpgradeSubscriptionRequest` DTO & Retrofit endpoint in `StreamingApiService.kt`, Subscription Tier Card & Jetpack Compose Tier Upgrade Dialog in `VaultAdminScreen.kt`, and updated AI token notice card in `FamilyReviewPane.kt`.
+
+### Milestone 54 — Centralized Web Client Subscription Configuration Module
+- [x] **Web Client Subscription Config (`subscriptionConfig.ts`)**: Created single-source-of-truth TypeScript configuration module (`app-viewer/src/config/subscriptionConfig.ts`) exporting `TIER_OPTIONS` array and `SubscriptionTierItem` interface.
+- [x] **Web Component Refactoring**: Refactored `VaultAdmin.tsx` and `Investors.tsx` to import `TIER_OPTIONS` from `subscriptionConfig.ts`, eliminating duplicate pricing tier definitions.
+
+### Milestone 55 — Centralized Android Client Subscription Configuration Module
+- [x] **Android Client Subscription Config (`SubscriptionConfig.kt`)**: Created single-source-of-truth Kotlin configuration object (`core/data/src/main/java/com/portfolio/videostreaming/core/data/model/SubscriptionTier.kt`) exporting `SubscriptionConfig.TIER_OPTIONS` list and `SubscriptionTierInfo` data class.
+- [x] **Android UI Refactoring**: Refactored `VaultAdminScreen.kt` to import `SubscriptionConfig.TIER_OPTIONS` directly, eliminating hardcoded inline pricing tier lists.
 - [x] **Safety Handshake Protocol**: Enforced mandatory confirmation payload key (`confirmReset: "CONFIRM_SYSTEM_FACTORY_RESET_ALEXANDRIA"`), aborting without execution if missing.
 - [x] **Multi-Resource Purging**: Recursively purges all objects across S3 buckets (`SOURCE`, `THUMBNAIL`, `DEST`), DynamoDB `VideoMetadataTable`, and Cognito User Pools.
 - [x] **API Gateway Route Isolation**: Isolated reset Lambda from public API Gateway routes, requiring manual invocation via AWS CLI or AWS Console.

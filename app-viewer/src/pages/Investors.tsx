@@ -11,82 +11,7 @@
 
 import React, { useState } from 'react';
 import { DollarSign, ShieldCheck, Sparkles, Film, Database, Cpu, ExternalLink, ArrowRight, Activity, PieChart, Megaphone, Handshake, Users, Target, Calculator, Store, Smartphone, Eye, Layers, Lock, CheckCircle2, X } from 'lucide-react';
-
-const PRICING_TIERS = [
-  {
-    name: 'Free Starter',
-    storage: '2 GB',
-    price: 0,
-    desc: 'Zero-friction onboarding hook for family invites and media previewing.',
-    features: [
-      '2 GB Vault Storage',
-      'Max 5-minute video duration per clip',
-      '10 AI metadata executions / week',
-      'Up to 4 family vault members',
-    ],
-  },
-  {
-    name: 'Family Base',
-    storage: '200 GB',
-    price: 8.99,
-    popular: true,
-    desc: 'Full vault access, unlimited video length, AI auto-titles, and HLS streaming.',
-    features: [
-      '200 GB Vault Storage',
-      'Unlimited video clip duration',
-      'Unlimited AI Auto-Titles & Summaries',
-      'Up to 20 family vault members',
-    ],
-  },
-  {
-    name: 'Collector Vault',
-    storage: '500 GB',
-    price: 14.99,
-    desc: 'Expanded storage for digitized tape collections and multi-camera archives.',
-    features: [
-      '500 GB Vault Storage',
-      'Unlimited video clip duration',
-      'Unlimited AI Auto-Titles & Summaries',
-      'Up to 100 family vault members',
-    ],
-  },
-  {
-    name: 'Legacy Archive',
-    storage: '1.0 TB',
-    price: 24.99,
-    desc: 'Deep archival storage for multi-generational family media libraries.',
-    features: [
-      '1.0 TB Vault Storage',
-      'Unlimited video clip duration',
-      'Unlimited AI Auto-Titles & Summaries',
-      'Unlimited family vault members',
-    ],
-  },
-  {
-    name: 'Archival Vault',
-    storage: '2.5 TB',
-    price: 49.99,
-    desc: 'High-capacity vault for extensive digitized home video collections.',
-    features: [
-      '2.5 TB Vault Storage',
-      'Unlimited video clip duration',
-      'Unlimited AI Auto-Titles & Summaries',
-      'Unlimited family vault members',
-    ],
-  },
-  {
-    name: 'Museum / Estate',
-    storage: '5.0 TB',
-    price: 89.99,
-    desc: 'Ultimate estate archive for historic family collections and high-bitrate media.',
-    features: [
-      '5.0 TB Vault Storage',
-      'Unlimited video clip duration',
-      'Unlimited AI Auto-Titles & Summaries',
-      'Unlimited family vault members',
-    ],
-  },
-];
+import { TIER_OPTIONS as PRICING_TIERS } from '../config/subscriptionConfig';
 
 interface ScreenshotItem {
   id: string;
@@ -718,9 +643,8 @@ export const Investors: React.FC = () => {
                   </div>
                   <div className="text-right">
                     <span className="text-2xl font-black text-heritage-parchment">
-                      {tier.price === 0 ? 'Free' : `$${tier.price}`}
+                      {tier.price}
                     </span>
-                    {tier.price > 0 && <span className="text-xs text-heritage-400">/mo</span>}
                   </div>
                 </div>
                 <p className="text-xs text-heritage-400 leading-relaxed">{tier.desc}</p>

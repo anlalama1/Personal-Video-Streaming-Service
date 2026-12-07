@@ -8,6 +8,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useUpload } from '../context/UploadContext';
 import { useAuth } from '../context/AuthContext';
 import { CloudUpload, CheckCircle2, ClipboardCheck, Sparkles, Key, Loader2, Trash2 } from 'lucide-react';
@@ -58,6 +59,13 @@ const ConsumerUpload = () => {
   const [rejecting, setRejecting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
 
+  const [subInfo, setSubInfo] = useState<{
+    subscriptionTier?: string;
+    aiTokensRemaining?: number;
+    aiTokensResetEpochMs?: number;
+    maxVideoDurationSec?: number;
+  } | null>(null);
+
   const [formData, setFormData] = useState({
     title: '',
     genre: 'Holidays, Birthdays and Special Occasions',
@@ -103,6 +111,19 @@ const ConsumerUpload = () => {
     if (activeTab === 'review') {
       fetchFamilyQueue();
     }
+  }, [activeTab]);
+
+  // Fetch Vault Subscription Status & AI Token Bucket
+  useEffect(() => {
+    const fetchSub = async () => {
+      try {
+        const res = await api.get('vault/subscription');
+        setSubInfo(res.data);
+      } catch (err) {
+        console.warn('Failed to fetch vault subscription info:', err);
+      }
+    };
+    fetchSub();
   }, [activeTab]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -250,6 +271,29 @@ const ConsumerUpload = () => {
           )}
         </button>
       </div>
+
+      {/* Free Starter AI Tokens Remaining Banner */}
+      {subInfo?.subscriptionTier === 'FREE_STARTER' && (
+        <div className="bg-heritage-gold/10 border border-heritage-gold/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-lg">
+          <div className="flex items-center gap-2.5">
+            <Sparkles size={18} className="text-heritage-gold shrink-0 animate-pulse" />
+            <div>
+              <span className="font-bold text-heritage-parchment font-mono">
+                Free Starter Tier: <span className="text-heritage-gold font-black">{subInfo.aiTokensRemaining ?? 10} / 10 AI Metadata Tokens</span> Remaining This Week
+              </span>
+              <p className="text-[10px] text-heritage-400 mt-0.5">
+                Tokens automatically replenish every 7 days. Vault Administrators can upgrade the subscription plan in Vault Admin to eliminate all limits.
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/investors"
+            className="inline-flex items-center justify-center bg-heritage-gold text-heritage-black font-black px-4 py-2 rounded-xl hover:bg-heritage-gold/90 transition-all text-[10px] uppercase tracking-wider whitespace-nowrap"
+          >
+            Upgrade Plan
+          </Link>
+        </div>
+      )}
 
       {/* Tab 1: Upload Pane */}
       {activeTab === 'upload' && (

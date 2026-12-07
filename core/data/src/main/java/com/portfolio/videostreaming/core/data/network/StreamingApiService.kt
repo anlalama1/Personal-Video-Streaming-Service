@@ -47,7 +47,8 @@ data class MediaItemDto(
     val familyId: String = "",
     val tenantId: String = "",
     val videoKey: String = "",
-    val lastUpdated: Long = 0L
+    val lastUpdated: Long = 0L,
+    val aiTokenExhausted: Boolean? = false
 )
 
 @Serializable
@@ -61,6 +62,22 @@ data class PublishVideoRequest(
     val releaseYear: String,
     val description: String? = null,
     val tags: List<String>? = null
+)
+
+@Serializable
+data class UpgradeSubscriptionRequest(
+    val targetTier: String
+)
+
+@Serializable
+data class SubscriptionResponse(
+    val subscriptionTier: String = "FREE_STARTER",
+    val displayName: String = "Free Starter",
+    val maxStorageBytes: Long = 2147483648L,
+    val maxVideoDurationSec: Int = 300,
+    val aiTokensRemaining: Int = 10,
+    val maxVaultMembers: Int = 4,
+    val message: String = ""
 )
 
 @Serializable
@@ -227,6 +244,12 @@ interface StreamingApiService {
 
     @GET("vault/members")
     suspend fun getVaultMembers(): List<VaultMemberDto>
+
+    @GET("vault/subscription")
+    suspend fun getVaultSubscription(): SubscriptionResponse
+
+    @POST("vault/subscription/upgrade")
+    suspend fun upgradeSubscription(@Body request: UpgradeSubscriptionRequest): SubscriptionResponse
 
     @POST("vault/members")
     suspend fun registerVaultMember(): VaultActionResponse

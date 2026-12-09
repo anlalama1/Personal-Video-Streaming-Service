@@ -35,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,7 +71,6 @@ fun VaultAdminScreen(
     mediaBrowserViewModel: MediaBrowserViewModel,
     themeViewModel: ThemeViewModel = viewModel()
 ) {
-    val context = LocalContext.current
     val familyId by authViewModel.familyId.collectAsState()
     val userEmail by authViewModel.userEmail.collectAsState()
     val isAdmin by authViewModel.isAdmin.collectAsState()

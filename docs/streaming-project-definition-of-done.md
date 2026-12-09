@@ -263,6 +263,11 @@ The project is **done** when all of the following are true:
 - [x] **Per-Email Token Bucket Schema (`USER#<email>#AI_TOKEN_BUCKET`)**: Re-architected Free Starter AI token bucket management in `orchestrator.js` and `index.js` to manage tokens per user email account (`PK = USER#<normalizedEmail>`, `SK = AI_TOKEN_BUCKET`), providing 10 weekly tokens per user email.
 - [x] **Fairness & Anti-Hogging Protection**: Guaranteed that one family member uploading videos does not drain another member's weekly AI quota.
 - [x] **Web & Mobile User Token Displays**: Updated `ConsumerUpload.tsx` and `FamilyReviewPane.kt` to display user email-specific token balances and upgrade notices.
+
+### Milestone 57 — Payment & Entitlement Skeleton Engine (Stripe, Google Play & Apple StoreKit 2)
+- [x] **Multi-Channel Verification Routes (`ApiStack.ts` & `index.js`)**: Registered `/subscription/checkout-session`, `/subscription/verify-play-purchase`, `/subscription/verify-apple-purchase`, and `/webhook/stripe` routes on API Gateway.
+- [x] **Structured Skeleton Logging (`[PaymentSkeleton] WOULD call API`)**: Implemented skeleton verification handlers in `index.js` with explicit structured `WOULD call API` log entries for Stripe, Google Play Android Publisher API, and Apple App Store Server API.
+- [x] **Client DTOs & API Helpers (`StreamingApiService.kt` & `VaultAdmin.tsx`)**: Added `VerifyPlayPurchaseRequest` and `VerifyApplePurchaseRequest` DTOs in Kotlin, and integrated `checkout-session` API calls in React web viewer.
 - [x] **Safety Handshake Protocol**: Enforced mandatory confirmation payload key (`confirmReset: "CONFIRM_SYSTEM_FACTORY_RESET_ALEXANDRIA"`), aborting without execution if missing.
 - [x] **Multi-Resource Purging**: Recursively purges all objects across S3 buckets (`SOURCE`, `THUMBNAIL`, `DEST`), DynamoDB `VideoMetadataTable`, and Cognito User Pools.
 - [x] **API Gateway Route Isolation**: Isolated reset Lambda from public API Gateway routes, requiring manual invocation via AWS CLI or AWS Console.

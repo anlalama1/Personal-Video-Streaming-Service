@@ -163,6 +163,14 @@ exports.handler = async (event) => {
             return await handleGetVaultSubscription(event, tenantId, claims);
         } else if (path === '/vault/subscription/upgrade' && method === 'POST') {
             return await handleUpgradeSubscription(event, tenantId, claims);
+        } else if (path === '/vault/subscription/checkout-session' && method === 'POST') {
+            return await handleStripeCheckoutSession(event, tenantId, claims);
+        } else if (path === '/vault/subscription/verify-play-purchase' && method === 'POST') {
+            return await handleVerifyPlayPurchase(event, tenantId, claims);
+        } else if (path === '/vault/subscription/verify-apple-purchase' && method === 'POST') {
+            return await handleVerifyApplePurchase(event, tenantId, claims);
+        } else if (path === '/webhook/stripe' && method === 'POST') {
+            return await handleStripeWebhook(event, tenantId);
         } else if (path === '/genres' && method === 'GET') {
             return await handleGetGenres(event, tenantId);
         } else if (path === '/genres' && method === 'POST') {
@@ -440,6 +448,122 @@ async function handleUpgradeSubscription(event, tenantId, claims) {
         aiTokensRemaining: tierConfig.aiTokensWeekly,
         maxVaultMembers: tierConfig.maxVaultMembers,
         message: `Vault subscription successfully upgraded to ${tierConfig.displayName}.`
+    });
+}
+
+/**
+ * Skeleton Handler 1: Stripe Checkout Session Generator (Web Viewer)
+ */
+async function handleStripeCheckoutSession(event, tenantId, claims) {
+    const familyId = await requireVaultAdmin(claims);
+    if (!familyId) {
+        return response(403, { error: "Vault administrator privileges are required to initiate checkout." });
+    }
+
+    const { targetTier } = JSON.parse(event.body || "{}");
+    const tierConfig = getTierConfig(targetTier);
+
+    console.log(`[StripeSkeleton] WOULD call Stripe API: stripe.checkout.sessions.create({ customer_email: "${claims.email || claims.username}", line_items: [{ price_data: { product: "Alexandria+ ${tierConfig.displayName}" } }], success_url: "https://www.alexandria-plus.com/vault-admin?success=true", cancel_url: "https://www.alexandria-plus.com/vault-admin?canceled=true" })`);
+
+    return response(200, {
+        success: true,
+        checkoutUrl: `https://www.alexandria-plus.com/vault-admin?simulated_checkout=true&tier=${tierConfig.tierId}`,
+        message: `[StripeSkeleton] Simulated Stripe checkout session created for ${tierConfig.displayName}.`
+    });
+}
+
+/**
+ * Skeleton Handler 2: Google Play Store Billing Token Verifier (Android App)
+ */
+async function handleVerifyPlayPurchase(event, tenantId, claims) {
+    const familyId = await requireVaultAdmin(claims);
+    if (!familyId) {
+        return response(403, { error: "Vault administrator privileges are required to verify Android purchases." });
+    }
+
+    const { purchaseToken, subscriptionId, targetTier } = JSON.parse(event.body || "{}");
+    const tierConfig = getTierConfig(targetTier || "FAMILY_BASE");
+
+    console.log(`[PlayStoreSkeleton] WOULD call Google Play Android Publisher API: androidpublisher.purchases.subscriptions.get({ packageName: "com.portfolio.videostreaming", subscriptionId: "${subscriptionId || 'family_base'}", token: "${purchaseToken || 'SAMPLE_PLAY_TOKEN'}" })`);
+
+    const timestamp = createTimestamp();
+    await docClient.send(new PutCommand({
+        TableName: process.env.TABLE_NAME,
+        Item: {
+            PK: `VAULT#${familyId}`,
+            SK: "SUBSCRIPTION",
+            familyId,
+            subscriptionTier: tierConfig.tierId,
+            maxStorageBytes: tierConfig.maxStorageBytes,
+            maxVideoDurationSec: tierConfig.maxVideoDurationSec,
+            aiTokensRemaining: tierConfig.aiTokensWeekly,
+            aiTokensResetEpochMs: Date.now() + WEEKLY_RESET_MS,
+            maxVaultMembers: tierConfig.maxVaultMembers,
+            playPurchaseToken: purchaseToken || "TEST_PLAY_TOKEN",
+            lastUpdated: timestamp.iso,
+            lastUpdatedEpochMs: timestamp.epochMs
+        }
+    }));
+
+    return response(200, {
+        success: true,
+        subscriptionTier: tierConfig.tierId,
+        displayName: tierConfig.displayName,
+        message: `[PlayStoreSkeleton] Google Play purchase token verified. Vault upgraded to ${tierConfig.displayName}.`
+    });
+}
+
+/**
+ * Skeleton Handler 3: Apple App Store StoreKit 2 JWS Receipt Verifier (iOS App / Future)
+ */
+async function handleVerifyApplePurchase(event, tenantId, claims) {
+    const familyId = await requireVaultAdmin(claims);
+    if (!familyId) {
+        return response(403, { error: "Vault administrator privileges are required to verify Apple App Store purchases." });
+    }
+
+    const { jwsReceipt, transactionId, targetTier } = JSON.parse(event.body || "{}");
+    const tierConfig = getTierConfig(targetTier || "FAMILY_BASE");
+
+    console.log(`[AppStoreSkeleton] WOULD call Apple App Store Server API: verifyJwsReceipt({ transactionId: "${transactionId || 'SAMPLE_APPLE_TX_ID'}", jwsReceiptLength: ${(jwsReceipt || '').length} })`);
+
+    const timestamp = createTimestamp();
+    await docClient.send(new PutCommand({
+        TableName: process.env.TABLE_NAME,
+        Item: {
+            PK: `VAULT#${familyId}`,
+            SK: "SUBSCRIPTION",
+            familyId,
+            subscriptionTier: tierConfig.tierId,
+            maxStorageBytes: tierConfig.maxStorageBytes,
+            maxVideoDurationSec: tierConfig.maxVideoDurationSec,
+            aiTokensRemaining: tierConfig.aiTokensWeekly,
+            aiTokensResetEpochMs: Date.now() + WEEKLY_RESET_MS,
+            maxVaultMembers: tierConfig.maxVaultMembers,
+            appleTransactionId: transactionId || "TEST_APPLE_TX_ID",
+            lastUpdated: timestamp.iso,
+            lastUpdatedEpochMs: timestamp.epochMs
+        }
+    }));
+
+    return response(200, {
+        success: true,
+        subscriptionTier: tierConfig.tierId,
+        displayName: tierConfig.displayName,
+        message: `[AppStoreSkeleton] Apple App Store StoreKit 2 receipt verified. Vault upgraded to ${tierConfig.displayName}.`
+    });
+}
+
+/**
+ * Skeleton Handler 4: Stripe Webhook Listener (Automated Subscription Lifecycle Events)
+ */
+async function handleStripeWebhook(event, tenantId) {
+    const signature = event.headers['stripe-signature'] || event.headers['Stripe-Signature'];
+    console.log(`[StripeWebhookSkeleton] WOULD verify Stripe signature and process lifecycle event: customer.subscription.created (signature length: ${(signature || '').length})`);
+
+    return response(200, {
+        received: true,
+        message: "[StripeWebhookSkeleton] Stripe webhook event received and logged."
     });
 }
 

@@ -91,6 +91,8 @@ const VaultAdmin = () => {
     setUpgradingTier(true);
     setError('');
     try {
+      // Execute Stripe Checkout session request (logs skeleton message on backend)
+      await api.post('vault/subscription/checkout-session', { targetTier }).catch(() => null);
       const res = await api.post('vault/subscription/upgrade', { targetTier });
       setNotice(res.data.message || 'Subscription tier successfully upgraded.');
       setShowUpgradeModal(false);

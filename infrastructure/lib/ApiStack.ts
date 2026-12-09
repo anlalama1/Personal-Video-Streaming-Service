@@ -176,6 +176,12 @@ export class ApiStack extends cdk.Stack {
     const subRes = vault.addResource('subscription');
     subRes.addMethod('GET', scribeIntegration(), { authorizer: dualAuthorizer });
     subRes.addResource('upgrade').addMethod('POST', scribeIntegration(), { authorizer: dualAuthorizer });
+    subRes.addResource('checkout-session').addMethod('POST', scribeIntegration(), { authorizer: dualAuthorizer });
+    subRes.addResource('verify-play-purchase').addMethod('POST', scribeIntegration(), { authorizer: dualAuthorizer });
+    subRes.addResource('verify-apple-purchase').addMethod('POST', scribeIntegration(), { authorizer: dualAuthorizer });
+
+    const webhookRes = api.root.addResource('webhook');
+    webhookRes.addResource('stripe').addMethod('POST', scribeIntegration());
 
     const deviceToken = vault.addResource('device-token');
     deviceToken.addMethod('POST', scribeIntegration(), { authorizer: dualAuthorizer });

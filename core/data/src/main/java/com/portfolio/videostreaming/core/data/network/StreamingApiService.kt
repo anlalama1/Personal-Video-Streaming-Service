@@ -81,6 +81,20 @@ data class SubscriptionResponse(
 )
 
 @Serializable
+data class VerifyPlayPurchaseRequest(
+    val purchaseToken: String,
+    val subscriptionId: String = "family_base",
+    val targetTier: String = "FAMILY_BASE"
+)
+
+@Serializable
+data class VerifyApplePurchaseRequest(
+    val jwsReceipt: String,
+    val transactionId: String,
+    val targetTier: String = "FAMILY_BASE"
+)
+
+@Serializable
 data class GenreDto(
     val genreName: String
 )
@@ -250,6 +264,12 @@ interface StreamingApiService {
 
     @POST("vault/subscription/upgrade")
     suspend fun upgradeSubscription(@Body request: UpgradeSubscriptionRequest): SubscriptionResponse
+
+    @POST("vault/subscription/verify-play-purchase")
+    suspend fun verifyPlayPurchase(@Body request: VerifyPlayPurchaseRequest): SubscriptionResponse
+
+    @POST("vault/subscription/verify-apple-purchase")
+    suspend fun verifyApplePurchase(@Body request: VerifyApplePurchaseRequest): SubscriptionResponse
 
     @POST("vault/members")
     suspend fun registerVaultMember(): VaultActionResponse

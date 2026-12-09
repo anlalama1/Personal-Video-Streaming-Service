@@ -6,7 +6,7 @@
  *
  * Enterprise Decision Rationale:
  * Centralizes operational telemetry, log insights queries, pipeline error alarms,
- * and automated Business KPI reporting (scheduled 15-minute reporter Lambda)
+ * and automated Business & Financial KPI reporting (scheduled 15-minute reporter Lambda)
  * into CloudWatch dashboards.
  */
 
@@ -128,7 +128,7 @@ export class ObservabilityStack extends cdk.Stack {
       height: 6
     }));
 
-    // 2. Business KPI Reporter Scheduled Lambda & CloudWatch Dashboard
+    // 2. Business & Financial KPI Reporter Scheduled Lambda & CloudWatch Dashboard
     const kpiReporterLambda = new lambda.Function(this, 'KpiReporterLambda', {
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: 'kpiReporter.handler',
@@ -155,7 +155,7 @@ export class ObservabilityStack extends cdk.Stack {
 
     kpiScheduleRule.addTarget(new eventsTargets.LambdaFunction(kpiReporterLambda));
 
-    // CloudWatch Business KPI Dashboard: Alexandria-Business-KPIs
+    // CloudWatch Business & Financial KPI Dashboard: Alexandria-Business-KPIs
     const kpiDashboard = new cloudwatch.Dashboard(this, 'BusinessKpiDashboard', {
       dashboardName: 'Alexandria-Business-KPIs',
     });
@@ -188,26 +188,62 @@ export class ObservabilityStack extends cdk.Stack {
       period: cdk.Duration.hours(1),
     });
 
+    const metricRevenue = new cloudwatch.Metric({
+      namespace: 'Alexandria/BusinessKPIs',
+      metricName: 'ProjectedMonthlyRevenueUSD',
+      statistic: 'Maximum',
+      period: cdk.Duration.minutes(15),
+    });
+
+    const metricAwsCost = new cloudwatch.Metric({
+      namespace: 'Alexandria/BusinessKPIs',
+      metricName: 'ProjectedMonthlyAwsCostUSD',
+      statistic: 'Maximum',
+      period: cdk.Duration.minutes(15),
+    });
+
+    const metricGrossProfit = new cloudwatch.Metric({
+      namespace: 'Alexandria/BusinessKPIs',
+      metricName: 'ProjectedMonthlyGrossProfitUSD',
+      statistic: 'Maximum',
+      period: cdk.Duration.minutes(15),
+    });
+
     kpiDashboard.addWidgets(
       new cloudwatch.SingleValueWidget({
         title: 'Total Vaults Created',
         metrics: [metricVaults],
-        width: 12,
+        width: 6,
       }),
       new cloudwatch.SingleValueWidget({
         title: 'Total Registered Emails',
         metrics: [metricEmails],
-        width: 12,
+        width: 6,
       }),
       new cloudwatch.SingleValueWidget({
-        title: 'Total S3 Media Storage (GB)',
+        title: 'Total S3 Storage (GB)',
         metrics: [metricStorageGB],
-        width: 12,
+        width: 6,
       }),
       new cloudwatch.SingleValueWidget({
         title: 'Average Storage Per Vault (GB)',
         metrics: [metricAvgStorageGB],
-        width: 12,
+        width: 6,
+      }),
+      new cloudwatch.SingleValueWidget({
+        title: 'Projected Monthly Revenue ($ USD)',
+        metrics: [metricRevenue],
+        width: 6,
+      }),
+      new cloudwatch.SingleValueWidget({
+        title: 'Projected Monthly AWS Cost ($ USD)',
+        metrics: [metricAwsCost],
+        width: 6,
+      }),
+      new cloudwatch.SingleValueWidget({
+        title: 'Projected Monthly Net Gross Profit ($ USD)',
+        metrics: [metricGrossProfit],
+        width: 6,
       })
     );
   }

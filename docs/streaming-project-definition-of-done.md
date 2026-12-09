@@ -268,6 +268,11 @@ The project is **done** when all of the following are true:
 - [x] **Multi-Channel Verification Routes (`ApiStack.ts` & `index.js`)**: Registered `/subscription/checkout-session`, `/subscription/verify-play-purchase`, `/subscription/verify-apple-purchase`, and `/webhook/stripe` routes on API Gateway.
 - [x] **Structured Skeleton Logging (`[PaymentSkeleton] WOULD call API`)**: Implemented skeleton verification handlers in `index.js` with explicit structured `WOULD call API` log entries for Stripe, Google Play Android Publisher API, and Apple App Store Server API.
 - [x] **Client DTOs & API Helpers (`StreamingApiService.kt` & `VaultAdmin.tsx`)**: Added `VerifyPlayPurchaseRequest` and `VerifyApplePurchaseRequest` DTOs in Kotlin, and integrated `checkout-session` API calls in React web viewer.
+
+### Milestone 58 — Financial KPI Telemetry & CloudWatch Financial Metrics
+- [x] **Subscription Tier Price Mapping (`subscriptionConfig.js`)**: Added `monthlyPriceUSD` property to `SUBSCRIPTION_TIERS` registry ($0.00 Free, $8.99 Base, $14.99 Collector, $24.99 Legacy, $49.99 Archival, $89.99 Estate).
+- [x] **Financial KPI Reporter (`kpiReporter.js`)**: Calculated `ProjectedMonthlyRevenueUSD`, `ProjectedMonthlyAwsCostUSD`, and `ProjectedMonthlyGrossProfitUSD` during 15-minute reporter Lambda executions and emitted metrics to CloudWatch namespace `Alexandria/BusinessKPIs`.
+- [x] **CloudWatch Dashboard Expansion (`ObservabilityStack.ts`)**: Expanded `Alexandria-Business-KPIs` CloudWatch Dashboard with 3 new financial line-chart graph widgets tracking revenue ($), AWS cloud costs ($), and net monthly gross profit ($).
 - [x] **Safety Handshake Protocol**: Enforced mandatory confirmation payload key (`confirmReset: "CONFIRM_SYSTEM_FACTORY_RESET_ALEXANDRIA"`), aborting without execution if missing.
 - [x] **Multi-Resource Purging**: Recursively purges all objects across S3 buckets (`SOURCE`, `THUMBNAIL`, `DEST`), DynamoDB `VideoMetadataTable`, and Cognito User Pools.
 - [x] **API Gateway Route Isolation**: Isolated reset Lambda from public API Gateway routes, requiring manual invocation via AWS CLI or AWS Console.

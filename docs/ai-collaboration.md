@@ -1294,6 +1294,14 @@ This document tracks the high-level collaboration between the human developer an
     - Added `VerifyPlayPurchaseRequest` and `VerifyApplePurchaseRequest` DTOs and endpoints in [`StreamingApiService.kt`](file:///I:/Android%20Projects/core/data/src/main/java/com/portfolio/videostreaming/core/data/network/StreamingApiService.kt).
 - **Outcome**: Delivered a multi-channel payment and entitlement skeleton engine with structured logging and testing upgrades.
 
+### 156. Milestone 58: Financial KPI Telemetry & CloudWatch Financial Metrics (Oct 8, 2026)
+- **Challenge**: Platform operators and investors needed real-time visibility into projected monthly subscription revenue ($), AWS cloud infrastructure costs ($), and net monthly gross profit ($).
+- **AI Contribution**: 
+    - Added `monthlyPriceUSD` property to `SUBSCRIPTION_TIERS` registry in [`subscriptionConfig.js`](file:///I:/Android%20Projects/infrastructure/lambda/subscriptionConfig.js).
+    - Updated [`kpiReporter.js`](file:///I:/Android%20Projects/infrastructure/lambda/kpiReporter.js) to aggregate tier counts, calculate total revenue ($), calculate AWS FinOps cloud costs ($), and compute net gross profit ($).
+    - Expanded `Alexandria-Business-KPIs` CloudWatch Dashboard in [`ObservabilityStack.ts`](file:///I:/Android%20Projects/infrastructure/lib/ObservabilityStack.ts) with 3 new financial graph widgets (`ProjectedMonthlyRevenueUSD`, `ProjectedMonthlyAwsCostUSD`, `ProjectedMonthlyGrossProfitUSD`).
+- **Outcome**: Delivered automated 15-minute financial telemetry and CloudWatch financial metrics monitoring.
+
 ## Future Work / Stretch Goals
 - **Custom Media Engine**: Implement a low-level renderer using `MediaCodec` and `AudioTrack` to demonstrate deep internal knowledge of video synchronization.
 - **ABR & Codec Overlays**: Implement real-time monitoring of bitrate and codec switching to prove deep HLS/DASH expertise.

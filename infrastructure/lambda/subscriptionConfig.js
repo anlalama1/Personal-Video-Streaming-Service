@@ -14,6 +14,7 @@ const SUBSCRIPTION_TIERS = {
     FREE_STARTER: {
         tierId: "FREE_STARTER",
         displayName: "Free Starter",
+        monthlyPriceUSD: 0.00,
         maxStorageBytes: 2 * BYTES_TO_GIGABYTES, // 2 GB
         maxVideoDurationSec: 300, // 5 minutes
         aiTokensWeekly: 10,
@@ -22,6 +23,7 @@ const SUBSCRIPTION_TIERS = {
     FAMILY_BASE: {
         tierId: "FAMILY_BASE",
         displayName: "Family Base",
+        monthlyPriceUSD: 8.99,
         maxStorageBytes: 200 * BYTES_TO_GIGABYTES, // 200 GB
         maxVideoDurationSec: -1, // Unlimited
         aiTokensWeekly: -1, // Unlimited
@@ -30,6 +32,7 @@ const SUBSCRIPTION_TIERS = {
     COLLECTOR_VAULT: {
         tierId: "COLLECTOR_VAULT",
         displayName: "Collector Vault",
+        monthlyPriceUSD: 14.99,
         maxStorageBytes: 500 * BYTES_TO_GIGABYTES, // 500 GB
         maxVideoDurationSec: -1,
         aiTokensWeekly: -1,
@@ -38,6 +41,7 @@ const SUBSCRIPTION_TIERS = {
     LEGACY_ARCHIVE: {
         tierId: "LEGACY_ARCHIVE",
         displayName: "Legacy Archive",
+        monthlyPriceUSD: 24.99,
         maxStorageBytes: 1000 * BYTES_TO_GIGABYTES, // 1 TB
         maxVideoDurationSec: -1,
         aiTokensWeekly: -1,
@@ -46,6 +50,7 @@ const SUBSCRIPTION_TIERS = {
     ARCHIVAL_VAULT: {
         tierId: "ARCHIVAL_VAULT",
         displayName: "Archival Vault",
+        monthlyPriceUSD: 49.99,
         maxStorageBytes: 2500 * BYTES_TO_GIGABYTES, // 2.5 TB
         maxVideoDurationSec: -1,
         aiTokensWeekly: -1,
@@ -54,6 +59,7 @@ const SUBSCRIPTION_TIERS = {
     MUSEUM_ESTATE: {
         tierId: "MUSEUM_ESTATE",
         displayName: "Museum / Estate",
+        monthlyPriceUSD: 89.99,
         maxStorageBytes: 5000 * BYTES_TO_GIGABYTES, // 5 TB
         maxVideoDurationSec: -1,
         aiTokensWeekly: -1,

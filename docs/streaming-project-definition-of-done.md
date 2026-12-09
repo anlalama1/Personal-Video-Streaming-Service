@@ -258,6 +258,11 @@ The project is **done** when all of the following are true:
 ### Milestone 55 — Centralized Android Client Subscription Configuration Module
 - [x] **Android Client Subscription Config (`SubscriptionConfig.kt`)**: Created single-source-of-truth Kotlin configuration object (`core/data/src/main/java/com/portfolio/videostreaming/core/data/model/SubscriptionTier.kt`) exporting `SubscriptionConfig.TIER_OPTIONS` list and `SubscriptionTierInfo` data class.
 - [x] **Android UI Refactoring**: Refactored `VaultAdminScreen.kt` to import `SubscriptionConfig.TIER_OPTIONS` directly, eliminating hardcoded inline pricing tier lists.
+
+### Milestone 56 — Per-User Email AI Token Bucket Engine
+- [x] **Per-Email Token Bucket Schema (`USER#<email>#AI_TOKEN_BUCKET`)**: Re-architected Free Starter AI token bucket management in `orchestrator.js` and `index.js` to manage tokens per user email account (`PK = USER#<normalizedEmail>`, `SK = AI_TOKEN_BUCKET`), providing 10 weekly tokens per user email.
+- [x] **Fairness & Anti-Hogging Protection**: Guaranteed that one family member uploading videos does not drain another member's weekly AI quota.
+- [x] **Web & Mobile User Token Displays**: Updated `ConsumerUpload.tsx` and `FamilyReviewPane.kt` to display user email-specific token balances and upgrade notices.
 - [x] **Safety Handshake Protocol**: Enforced mandatory confirmation payload key (`confirmReset: "CONFIRM_SYSTEM_FACTORY_RESET_ALEXANDRIA"`), aborting without execution if missing.
 - [x] **Multi-Resource Purging**: Recursively purges all objects across S3 buckets (`SOURCE`, `THUMBNAIL`, `DEST`), DynamoDB `VideoMetadataTable`, and Cognito User Pools.
 - [x] **API Gateway Route Isolation**: Isolated reset Lambda from public API Gateway routes, requiring manual invocation via AWS CLI or AWS Console.

@@ -137,7 +137,7 @@ fun FamilyReviewPane(
                             fontSize = 12.sp
                         )
                         Text(
-                            text = "Weekly AI auto-titling tokens depleted (10/10 used). Uploads fall back to manual titling until the weekly reset. Vault Administrators can upgrade the vault subscription plan in Vault Settings to remove all limits.",
+                            text = "Weekly AI auto-titling tokens depleted for your account (10/10 used). Uploads fall back to manual titling until your weekly reset. Vault Administrators can upgrade the vault subscription plan in Vault Settings to remove all limits.",
                             color = Stone400,
                             fontSize = 11.sp,
                             modifier = Modifier.padding(top = 4.dp)

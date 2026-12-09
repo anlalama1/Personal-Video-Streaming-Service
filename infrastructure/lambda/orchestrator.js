@@ -41,7 +41,7 @@ const createTimestamp = () => {
  */
 const { SUBSCRIPTION_TIERS, getTierConfig, DEFAULT_FREE_TIER_ID, WEEKLY_RESET_MS } = require("./subscriptionConfig");
 
-async function checkAndManageVaultSubscription(familyId, durationSeconds) {
+async function checkAndManageVaultSubscription(familyId, durationSeconds, uploaderEmail) {
     if (!familyId) return { allowAi: true, tokenExhausted: false };
     const tableName = process.env.TABLE_NAME;
     let subItem = null;
@@ -70,42 +70,56 @@ async function checkAndManageVaultSubscription(familyId, durationSeconds) {
         return { allowAi: true, tokenExhausted: false };
     }
 
-    // 2. Token Bucket Management for Free Starter Tier
-    let tokens = subItem?.aiTokensRemaining ?? tierConfig.aiTokensWeekly;
-    let resetEpoch = subItem?.aiTokensResetEpochMs || (Date.now() + WEEKLY_RESET_MS);
+    // 2. Per-User Email Token Bucket Management for Free Starter Tier
+    const normalizedEmail = (uploaderEmail || "DEFAULT_USER").toLowerCase().trim();
+    let userBucket = null;
+    try {
+        const userRes = await ddb.send(new GetCommand({
+            TableName: tableName,
+            Key: { PK: `USER#${normalizedEmail}`, SK: "AI_TOKEN_BUCKET" },
+            ConsistentRead: true
+        }));
+        userBucket = userRes.Item;
+    } catch (err) {
+        console.warn(`[TokenBucket] Could not fetch user token bucket for ${normalizedEmail}:`, err.message);
+    }
+
+    let tokens = userBucket?.aiTokensRemaining ?? tierConfig.aiTokensWeekly;
+    let resetEpoch = userBucket?.aiTokensResetEpochMs || (Date.now() + WEEKLY_RESET_MS);
     const now = Date.now();
 
-    // Auto-replenish tokens every 7 days
+    // Auto-replenish 10 tokens for this user email every 7 days
     if (now >= resetEpoch) {
         tokens = tierConfig.aiTokensWeekly;
         resetEpoch = now + WEEKLY_RESET_MS;
-        console.log(`[TokenBucket] Weekly 10-token replenishment triggered for Family Vault ${familyId}`);
+        console.log(`[TokenBucket] Weekly 10-token replenishment triggered for User Email ${normalizedEmail}`);
     }
 
-    // Check if tokens exhausted
+    // Check if user tokens exhausted
     if (tokens <= 0) {
-        console.warn(`[TokenBucket] AI tokens exhausted for Free Vault ${familyId} (0 remaining). Bypassing AI auto-titling.`);
-        return { allowAi: false, tokenExhausted: true };
+        console.warn(`[TokenBucket] AI tokens exhausted for User Email ${normalizedEmail} (0 remaining). Bypassing AI auto-titling.`);
+        return { allowAi: false, tokenExhausted: true, userEmail: normalizedEmail };
     }
 
-    // Decrement token count and update DynamoDB
+    // Decrement token count for this specific user email and update DynamoDB
     tokens -= 1;
     try {
-        await ddb.send(new UpdateCommand({
+        await ddb.send(new PutCommand({
             TableName: tableName,
-            Key: { PK: `VAULT#${familyId}`, SK: "SUBSCRIPTION" },
-            UpdateExpression: "SET aiTokensRemaining = :tokens, aiTokensResetEpochMs = :reset, subscriptionTier = :tier",
-            ExpressionAttributeValues: {
-                ":tokens": tokens,
-                ":reset": resetEpoch,
-                ":tier": tierId
+            Item: {
+                PK: `USER#${normalizedEmail}`,
+                SK: "AI_TOKEN_BUCKET",
+                email: normalizedEmail,
+                aiTokensRemaining: tokens,
+                aiTokensResetEpochMs: resetEpoch,
+                lastUpdated: createTimestamp().iso
             }
         }));
     } catch (updErr) {
-        console.warn(`[TokenBucket] Failed to decrement AI token count for ${familyId}:`, updErr.message);
+        console.warn(`[TokenBucket] Failed to update user AI token bucket for ${normalizedEmail}:`, updErr.message);
     }
 
-    return { allowAi: true, tokenExhausted: false };
+    return { allowAi: true, tokenExhausted: false, userEmail: normalizedEmail };
 }
 
 /**
@@ -206,8 +220,15 @@ async function analyzeVideoInLambda({ bucket, key, eTag, fileName, tenantId, fam
             throw new Error(`FFmpeg returned an invalid video duration: ${durationMatch[0]}`);
         }
 
+        const existingVideo = await ddb.send(new GetCommand({
+            TableName: process.env.TABLE_NAME,
+            Key: dbKey,
+            ProjectionExpression: "uploaderEmail, userEmail"
+        }));
+        const uploaderEmail = existingVideo.Item?.uploaderEmail || existingVideo.Item?.userEmail || "DEFAULT_USER";
+
         // Subscription Tier & AI Token Bucket Check
-        const { allowAi, tokenExhausted } = await checkAndManageVaultSubscription(familyId, durationSeconds);
+        const { allowAi, tokenExhausted } = await checkAndManageVaultSubscription(familyId, durationSeconds, uploaderEmail);
 
         const thumbnailKey = `${tenantId}/${familyId}/${videoId}/thumbnail.jpg`;
         await s3.send(new PutObjectCommand({

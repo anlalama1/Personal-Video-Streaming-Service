@@ -1278,6 +1278,14 @@ This document tracks the high-level collaboration between the human developer an
     - Refactored [`VaultAdminScreen.kt`](file:///I:/Android%20Projects/app/src/main/java/com/portfolio/videostreaming/ui/VaultAdminScreen.kt) to import `SubscriptionConfig.TIER_OPTIONS` directly.
 - **Outcome**: Centralized all Android mobile app subscription tier options in a single Kotlin configuration file inside the core data module.
 
+### 154. Milestone 56: Per-User Email AI Token Bucket Engine (Oct 8, 2026)
+- **Challenge**: Sharing a single 10-token weekly AI pool per Free Starter vault allowed one family member's uploads to drain another member's AI auto-titling quota.
+- **AI Contribution**: 
+    - Re-architected token bucket management in [`orchestrator.js`](file:///I:/Android%20Projects/infrastructure/lambda/orchestrator.js) and [`index.js`](file:///I:/Android%20Projects/infrastructure/lambda/index.js) to store token buckets at the user email account level (`PK = USER#<normalizedEmail>`, `SK = AI_TOKEN_BUCKET`).
+    - Guaranteed each authenticated user email in a Free Starter vault receives 10 weekly AI tokens, with auto-replenishment every 7 days.
+    - Updated UI token balance displays in [`ConsumerUpload.tsx`](file:///I:/Android%20Projects/app-viewer/src/pages/ConsumerUpload.tsx) and [`FamilyReviewPane.kt`](file:///I:/Android%20Projects/app/src/main/java/com/portfolio/videostreaming/ui/FamilyReviewPane.kt).
+- **Outcome**: Delivered a fair, per-user email account AI token bucket engine preventing single-user token hogging.
+
 ## Future Work / Stretch Goals
 - **Custom Media Engine**: Implement a low-level renderer using `MediaCodec` and `AudioTrack` to demonstrate deep internal knowledge of video synchronization.
 - **ABR & Codec Overlays**: Implement real-time monitoring of bitrate and codec switching to prove deep HLS/DASH expertise.

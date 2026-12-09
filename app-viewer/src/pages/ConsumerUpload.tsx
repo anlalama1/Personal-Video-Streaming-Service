@@ -279,7 +279,7 @@ const ConsumerUpload = () => {
             <Sparkles size={18} className="text-heritage-gold shrink-0 animate-pulse" />
             <div>
               <span className="font-bold text-heritage-parchment font-mono">
-                Free Starter Tier: <span className="text-heritage-gold font-black">{subInfo.aiTokensRemaining ?? 10} / 10 AI Metadata Tokens</span> Remaining This Week
+                Free Starter Tier: <span className="text-heritage-gold font-black">{subInfo.aiTokensRemaining ?? 10} / 10 Weekly AI Tokens</span> Remaining for <span className="text-heritage-parchment">{userProfile.email || 'Your Account'}</span>
               </span>
               <p className="text-[10px] text-heritage-400 mt-0.5">
                 Tokens automatically replenish every 7 days. Vault Administrators can upgrade the subscription plan in Vault Admin to eliminate all limits.

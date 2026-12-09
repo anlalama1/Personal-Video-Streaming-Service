@@ -70,30 +70,73 @@ const toEpochMilliseconds = (value, epochMs) => {
  */
 const { SUBSCRIPTION_TIERS, getTierConfig, DEFAULT_FREE_TIER_ID, WEEKLY_RESET_MS } = require("./subscriptionConfig");
 
-async function getVaultSubscription(familyId) {
-    if (!familyId) return getTierConfig(DEFAULT_FREE_TIER_ID);
-    try {
-        const result = await docClient.send(new GetCommand({
-            TableName: process.env.TABLE_NAME,
-            Key: { PK: `VAULT#${familyId}`, SK: "SUBSCRIPTION" },
-            ConsistentRead: true
-        }));
-        if (result.Item) {
-            const tierConfig = getTierConfig(result.Item.subscriptionTier);
-            return {
-                subscriptionTier: result.Item.subscriptionTier || DEFAULT_FREE_TIER_ID,
-                displayName: tierConfig.displayName,
-                maxStorageBytes: result.Item.maxStorageBytes || tierConfig.maxStorageBytes,
-                maxVideoDurationSec: result.Item.maxVideoDurationSec ?? tierConfig.maxVideoDurationSec,
-                aiTokensRemaining: result.Item.aiTokensRemaining ?? tierConfig.aiTokensWeekly,
-                aiTokensResetEpochMs: result.Item.aiTokensResetEpochMs || (Date.now() + WEEKLY_RESET_MS),
-                maxVaultMembers: result.Item.maxVaultMembers ?? tierConfig.maxVaultMembers
-            };
+async function getVaultSubscription(familyId, userEmail) {
+    let subItem = null;
+    if (familyId) {
+        try {
+            const result = await docClient.send(new GetCommand({
+                TableName: process.env.TABLE_NAME,
+                Key: { PK: `VAULT#${familyId}`, SK: "SUBSCRIPTION" },
+                ConsistentRead: true
+            }));
+            subItem = result.Item;
+        } catch (err) {
+            console.warn(`[getVaultSubscription] Could not fetch subscription for ${familyId}:`, err.message);
         }
-    } catch (err) {
-        console.warn(`[getVaultSubscription] Could not fetch subscription for ${familyId}:`, err.message);
     }
-    return getTierConfig(DEFAULT_FREE_TIER_ID);
+
+    const tierId = subItem?.subscriptionTier || DEFAULT_FREE_TIER_ID;
+    const tierConfig = getTierConfig(tierId);
+
+    // If Unlimited AI tier (Family Base, Collector, etc.), tokens are unlimited (-1)
+    if (tierConfig.aiTokensWeekly === -1) {
+        return {
+            subscriptionTier: tierId,
+            displayName: tierConfig.displayName,
+            maxStorageBytes: subItem?.maxStorageBytes || tierConfig.maxStorageBytes,
+            maxVideoDurationSec: subItem?.maxVideoDurationSec ?? tierConfig.maxVideoDurationSec,
+            aiTokensRemaining: -1,
+            aiTokensResetEpochMs: subItem?.aiTokensResetEpochMs || (Date.now() + WEEKLY_RESET_MS),
+            maxVaultMembers: subItem?.maxVaultMembers ?? tierConfig.maxVaultMembers
+        };
+    }
+
+    // For Free Starter Tier, fetch user-specific email token bucket
+    let userTokens = tierConfig.aiTokensWeekly;
+    let userResetEpoch = Date.now() + WEEKLY_RESET_MS;
+
+    if (userEmail) {
+        const normalizedEmail = userEmail.toLowerCase().trim();
+        try {
+            const userRes = await docClient.send(new GetCommand({
+                TableName: process.env.TABLE_NAME,
+                Key: { PK: `USER#${normalizedEmail}`, SK: "AI_TOKEN_BUCKET" },
+                ConsistentRead: true
+            }));
+            if (userRes.Item) {
+                const now = Date.now();
+                if (now >= (userRes.Item.aiTokensResetEpochMs || 0)) {
+                    userTokens = tierConfig.aiTokensWeekly;
+                    userResetEpoch = now + WEEKLY_RESET_MS;
+                } else {
+                    userTokens = userRes.Item.aiTokensRemaining ?? tierConfig.aiTokensWeekly;
+                    userResetEpoch = userRes.Item.aiTokensResetEpochMs || (now + WEEKLY_RESET_MS);
+                }
+            }
+        } catch (err) {
+            console.warn(`[getVaultSubscription] Error fetching user token bucket for ${userEmail}:`, err.message);
+        }
+    }
+
+    return {
+        subscriptionTier: tierId,
+        displayName: tierConfig.displayName,
+        maxStorageBytes: subItem?.maxStorageBytes || tierConfig.maxStorageBytes,
+        maxVideoDurationSec: subItem?.maxVideoDurationSec ?? tierConfig.maxVideoDurationSec,
+        aiTokensRemaining: userTokens,
+        aiTokensResetEpochMs: userResetEpoch,
+        maxVaultMembers: subItem?.maxVaultMembers ?? tierConfig.maxVaultMembers
+    };
 }
 
 /**
@@ -327,7 +370,8 @@ async function handleGetCatalog(event, tenantId, claims = {}) {
     };
 
     const targetSubFamily = jwtFamilyId || (event.queryStringParameters?.familyId);
-    const subInfo = await getVaultSubscription(targetSubFamily);
+    const userEmail = claims['email'] || claims['username'] || (event.queryStringParameters?.userEmail);
+    const subInfo = await getVaultSubscription(targetSubFamily, userEmail);
     const catalogItems = items.map(mapToCdn).filter(i => i !== null);
 
     return {
@@ -351,7 +395,8 @@ async function handleGetVaultSubscription(event, tenantId, claims) {
     if (!targetFamilyId) {
         return response(400, { error: "familyId is required" });
     }
-    const subscription = await getVaultSubscription(targetFamilyId);
+    const userEmail = claims['email'] || claims['username'] || (event.queryStringParameters?.userEmail);
+    const subscription = await getVaultSubscription(targetFamilyId, userEmail);
     return response(200, subscription);
 }
 

@@ -5,11 +5,11 @@
  * Architecture Pattern: EventBridge Scheduled Cron / FinOps CloudWatch Metrics.
  *
  * Executes every 15 minutes to:
- * 1. Scan DynamoDB Single-Table to count Total Vaults Created, Registered Emails, and Vault Tiers.
- * 2. Calculate Projected Monthly Revenue (USD) across active subscription tiers.
+ * 1. Scan DynamoDB Single-Table to count Total Vaults, Paid Vaults, Registered Emails, and Tiers.
+ * 2. Calculate Projected Monthly Revenue (USD) and Paid Conversion Percentage (%).
  * 3. Scan S3 storage bucket to aggregate total media storage in Gigabytes (GB).
  * 4. Calculate Projected Monthly AWS Infrastructure Costs (USD) & Net Gross Profit (USD).
- * 5. Dispatch 7 custom metrics to CloudWatch namespace 'Alexandria/BusinessKPIs'.
+ * 5. Dispatch 9 custom metrics to CloudWatch namespace 'Alexandria/BusinessKPIs'.
  */
 
 const { CloudWatchClient, PutMetricDataCommand } = require("@aws-sdk/client-cloudwatch");
@@ -31,6 +31,7 @@ exports.handler = async (event) => {
     try {
         // 1. Scan DynamoDB Single-Table to count Family Vault Partitions, User Emails, and Subscription Tiers
         let totalVaults = 0;
+        let totalPaidVaults = 0;
         let totalEmails = 0;
         let projectedMonthlyRevenueUSD = 0;
         const uniqueVaults = new Set();
@@ -78,15 +79,19 @@ exports.handler = async (event) => {
         totalVaults = uniqueVaults.size;
         totalEmails = uniqueEmails.size;
 
-        // Calculate total monthly revenue based on vault tiers
+        // Calculate total monthly revenue and paid vault count
         for (const fid of uniqueVaults) {
             const tierId = vaultTierMap.get(fid) || "FREE_STARTER";
             const tierConfig = getTierConfig(tierId);
             projectedMonthlyRevenueUSD += (tierConfig.monthlyPriceUSD || 0);
+            if (tierId !== "FREE_STARTER") {
+                totalPaidVaults += 1;
+            }
         }
         projectedMonthlyRevenueUSD = Number(projectedMonthlyRevenueUSD.toFixed(2));
+        const percentagePaidVaults = totalVaults > 0 ? Number(((totalPaidVaults / totalVaults) * 100).toFixed(2)) : 0;
 
-        console.log(`[kpiReporter] DynamoDB Aggregation complete: ${totalVaults} vaults, ${totalEmails} unique emails, $${projectedMonthlyRevenueUSD} projected monthly revenue.`);
+        console.log(`[kpiReporter] DynamoDB Aggregation complete: ${totalVaults} total vaults, ${totalPaidVaults} paid vaults (${percentagePaidVaults}%), ${totalEmails} unique emails, $${projectedMonthlyRevenueUSD} projected monthly revenue.`);
 
         // 2. Scan S3 Bucket to aggregate total media storage in Gigabytes
         let totalBytes = 0;
@@ -126,6 +131,18 @@ exports.handler = async (event) => {
                 MetricName: "TotalVaultsCreated",
                 Value: totalVaults,
                 Unit: "Count",
+                Timestamp: timestamp
+            },
+            {
+                MetricName: "TotalPaidVaultsCreated",
+                Value: totalPaidVaults,
+                Unit: "Count",
+                Timestamp: timestamp
+            },
+            {
+                MetricName: "PercentagePaidVaults",
+                Value: percentagePaidVaults,
+                Unit: "Percent",
                 Timestamp: timestamp
             },
             {
@@ -171,7 +188,7 @@ exports.handler = async (event) => {
             MetricData: metricData
         }));
 
-        console.log("[kpiReporter] Successfully published Business & Financial KPIs to CloudWatch 'Alexandria/BusinessKPIs'.");
+        console.log("[kpiReporter] Successfully published 9 Business & Financial KPIs to CloudWatch 'Alexandria/BusinessKPIs'.");
 
         return {
             statusCode: 200,
@@ -179,6 +196,8 @@ exports.handler = async (event) => {
                 status: "SUCCESS",
                 metrics: {
                     totalVaults,
+                    totalPaidVaults,
+                    percentagePaidVaults,
                     totalEmails,
                     totalS3StorageGB,
                     avgS3StoragePerVaultGB,

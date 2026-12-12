@@ -167,6 +167,20 @@ export class ObservabilityStack extends cdk.Stack {
       period: cdk.Duration.minutes(15),
     });
 
+    const metricPaidVaults = new cloudwatch.Metric({
+      namespace: 'Alexandria/BusinessKPIs',
+      metricName: 'TotalPaidVaultsCreated',
+      statistic: 'Maximum',
+      period: cdk.Duration.minutes(15),
+    });
+
+    const metricPaidPercent = new cloudwatch.Metric({
+      namespace: 'Alexandria/BusinessKPIs',
+      metricName: 'PercentagePaidVaults',
+      statistic: 'Maximum',
+      period: cdk.Duration.minutes(15),
+    });
+
     const metricEmails = new cloudwatch.Metric({
       namespace: 'Alexandria/BusinessKPIs',
       metricName: 'TotalRegisteredEmails',
@@ -216,6 +230,16 @@ export class ObservabilityStack extends cdk.Stack {
         width: 6,
       }),
       new cloudwatch.SingleValueWidget({
+        title: 'Total Paid Vaults (Family Base+)',
+        metrics: [metricPaidVaults],
+        width: 6,
+      }),
+      new cloudwatch.SingleValueWidget({
+        title: 'Paid Vault Conversion (%)',
+        metrics: [metricPaidPercent],
+        width: 6,
+      }),
+      new cloudwatch.SingleValueWidget({
         title: 'Total Registered Emails',
         metrics: [metricEmails],
         width: 6,
@@ -230,20 +254,20 @@ export class ObservabilityStack extends cdk.Stack {
         metrics: [metricAvgStorageGB],
         width: 6,
       }),
-      new cloudwatch.SingleValueWidget({
+      new cloudwatch.GraphWidget({
         title: 'Projected Monthly Revenue ($ USD)',
-        metrics: [metricRevenue],
-        width: 6,
+        left: [metricRevenue],
+        width: 8,
       }),
-      new cloudwatch.SingleValueWidget({
+      new cloudwatch.GraphWidget({
         title: 'Projected Monthly AWS Cost ($ USD)',
-        metrics: [metricAwsCost],
-        width: 6,
+        left: [metricAwsCost],
+        width: 8,
       }),
-      new cloudwatch.SingleValueWidget({
+      new cloudwatch.GraphWidget({
         title: 'Projected Monthly Net Gross Profit ($ USD)',
-        metrics: [metricGrossProfit],
-        width: 6,
+        left: [metricGrossProfit],
+        width: 8,
       })
     );
   }

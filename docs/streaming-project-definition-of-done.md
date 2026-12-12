@@ -273,6 +273,10 @@ The project is **done** when all of the following are true:
 - [x] **Subscription Tier Price Mapping (`subscriptionConfig.js`)**: Added `monthlyPriceUSD` property to `SUBSCRIPTION_TIERS` registry ($0.00 Free, $8.99 Base, $14.99 Collector, $24.99 Legacy, $49.99 Archival, $89.99 Estate).
 - [x] **Financial KPI Reporter (`kpiReporter.js`)**: Calculated `ProjectedMonthlyRevenueUSD`, `ProjectedMonthlyAwsCostUSD`, and `ProjectedMonthlyGrossProfitUSD` during 15-minute reporter Lambda executions and emitted metrics to CloudWatch namespace `Alexandria/BusinessKPIs`.
 - [x] **CloudWatch Dashboard Expansion (`ObservabilityStack.ts`)**: Expanded `Alexandria-Business-KPIs` CloudWatch Dashboard with 3 new financial line-chart graph widgets tracking revenue ($), AWS cloud costs ($), and net monthly gross profit ($).
+
+### Milestone 59 — Paid Vault Count & Conversion % CloudWatch Metrics
+- [x] **Paid Vault Aggregation (`kpiReporter.js`)**: Updated `kpiReporter.js` to calculate `TotalPaidVaultsCreated` (count of vaults on `FAMILY_BASE` or higher paid tiers) and `PercentagePaidVaults` (`(TotalPaidVaultsCreated / max(1, TotalVaultsCreated)) * 100`).
+- [x] **CloudWatch Dashboard Expansion (`ObservabilityStack.ts`)**: Added 2 new widgets to `Alexandria-Business-KPIs` CloudWatch Dashboard tracking Total Paid Vaults and Paid Vault Conversion Percentage (%).
 - [x] **Safety Handshake Protocol**: Enforced mandatory confirmation payload key (`confirmReset: "CONFIRM_SYSTEM_FACTORY_RESET_ALEXANDRIA"`), aborting without execution if missing.
 - [x] **Multi-Resource Purging**: Recursively purges all objects across S3 buckets (`SOURCE`, `THUMBNAIL`, `DEST`), DynamoDB `VideoMetadataTable`, and Cognito User Pools.
 - [x] **API Gateway Route Isolation**: Isolated reset Lambda from public API Gateway routes, requiring manual invocation via AWS CLI or AWS Console.

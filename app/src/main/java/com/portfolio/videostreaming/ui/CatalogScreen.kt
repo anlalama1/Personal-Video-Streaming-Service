@@ -40,6 +40,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.portfolio.videostreaming.core.data.Config
 import com.portfolio.videostreaming.core.data.model.MediaFile
+import com.portfolio.videostreaming.core.data.viewmodel.MediaBrowserViewModel
 import com.portfolio.videostreaming.ui.theme.Amber500
 import com.portfolio.videostreaming.ui.theme.HeritageBlack
 import com.portfolio.videostreaming.ui.theme.Parchment

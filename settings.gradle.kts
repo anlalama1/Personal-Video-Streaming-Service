@@ -28,3 +28,4 @@ dependencyResolutionManagement {
 rootProject.name = "Personal Video Streaming Service"
 include(":app")
 include(":core:data")
+include(":app-tv")

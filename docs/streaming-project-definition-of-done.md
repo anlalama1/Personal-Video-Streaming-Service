@@ -277,6 +277,11 @@ The project is **done** when all of the following are true:
 ### Milestone 59 — Paid Vault Count & Conversion % CloudWatch Metrics
 - [x] **Paid Vault Aggregation (`kpiReporter.js`)**: Updated `kpiReporter.js` to calculate `TotalPaidVaultsCreated` (count of vaults on `FAMILY_BASE` or higher paid tiers) and `PercentagePaidVaults` (`(TotalPaidVaultsCreated / max(1, TotalVaultsCreated)) * 100`).
 - [x] **CloudWatch Dashboard Expansion (`ObservabilityStack.ts`)**: Added 2 new widgets to `Alexandria-Business-KPIs` CloudWatch Dashboard tracking Total Paid Vaults and Paid Vault Conversion Percentage (%).
+
+### Milestone 60 — Alexandria+ Smart TV Application (`app-tv` Module)
+- [x] **Smart TV App Module (`app-tv`)**: Registered `:app-tv` sub-project module in `settings.gradle.kts` and configured `app-tv/build.gradle.kts` with Leanback manifest declarations (`touchscreen required=false` and `LEANBACK_LAUNCHER`).
+- [x] **10-Foot TV Experience (`TvHomeScreen.kt` & `TvPlayerScreen.kt`)**: Implemented 10-foot TV home screen with D-pad remote control category rows, Media3 ExoPlayer 4K/1080p playback engine, and empty vault prompt (*"Your Family Vault is empty. Upload via Mobile App or alexandria-plus.com"*).
+- [x] **Strict Scope Exclusions**: Excluded uploads, review queue, and vault administration settings from the TV surface.
 - [x] **Safety Handshake Protocol**: Enforced mandatory confirmation payload key (`confirmReset: "CONFIRM_SYSTEM_FACTORY_RESET_ALEXANDRIA"`), aborting without execution if missing.
 - [x] **Multi-Resource Purging**: Recursively purges all objects across S3 buckets (`SOURCE`, `THUMBNAIL`, `DEST`), DynamoDB `VideoMetadataTable`, and Cognito User Pools.
 - [x] **API Gateway Route Isolation**: Isolated reset Lambda from public API Gateway routes, requiring manual invocation via AWS CLI or AWS Console.

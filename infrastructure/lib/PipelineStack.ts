@@ -93,9 +93,10 @@ export class PipelineStack extends cdk.Stack {
         'aws s3 sync .android-sdk-cache s3://$SDK_CACHE_BUCKET --delete',
         'echo "sdk.dir=$ANDROID_HOME" > local.properties',
         'chmod +x ./gradlew',
-        './gradlew :app:assembleDebug --no-daemon',
+        './gradlew :app:assembleDebug :app-tv:assembleDebug --no-daemon',
         'mkdir -p artifacts',
-        'cp app/build/outputs/apk/debug/app-debug.apk artifacts/latest-beta.apk'
+        'cp app/build/outputs/apk/debug/app-debug.apk artifacts/latest-beta.apk',
+        'cp app-tv/build/outputs/apk/debug/app-tv-debug.apk artifacts/latest-tv-beta.apk'
       ],
       rolePolicyStatements: [
         new iam.PolicyStatement({
@@ -193,6 +194,7 @@ export class PipelineStack extends cdk.Stack {
         },
         commands: [
           'aws s3 cp latest-beta.apk s3://$BUCKET_NAME/latest-beta.apk --content-type "application/vnd.android.package-archive" --content-disposition "attachment; filename=\"personal-stream-beta.apk\""',
+          'aws s3 cp latest-tv-beta.apk s3://$BUCKET_NAME/latest-tv-beta.apk --content-type "application/vnd.android.package-archive" --content-disposition "attachment; filename=\"alexandria-tv-beta.apk\""',
           'aws cloudfront create-invalidation --distribution-id $DISTRIBUTION_ID --paths "/download/*"'
         ],
         rolePolicyStatements: [

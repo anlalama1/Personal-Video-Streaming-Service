@@ -10,7 +10,7 @@
  */
 
 import React, { useState } from 'react';
-import { DollarSign, ShieldCheck, Sparkles, Film, Database, Cpu, ExternalLink, ArrowRight, Activity, PieChart, Megaphone, Handshake, Users, Target, Calculator, Store, Smartphone, Eye, Layers, Lock, CheckCircle2, X } from 'lucide-react';
+import { DollarSign, ShieldCheck, Sparkles, Film, Database, Cpu, ExternalLink, ArrowRight, Activity, PieChart, Megaphone, Handshake, Users, Target, Calculator, Store, Smartphone, Eye, Layers, Lock, CheckCircle2, X, Tv } from 'lucide-react';
 import { TIER_OPTIONS as PRICING_TIERS } from '../config/subscriptionConfig';
 
 interface ScreenshotItem {
@@ -438,7 +438,7 @@ export const Investors: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-heritage-black p-6 rounded-2xl border border-heritage-800 space-y-4 flex flex-col justify-between">
             <div className="space-y-2">
               <span className="text-[10px] font-black uppercase tracking-widest text-heritage-gold bg-heritage-gold/10 px-2.5 py-1 rounded-full border border-heritage-gold/20 inline-block">
@@ -477,6 +477,30 @@ export const Investors: React.FC = () => {
               className="inline-flex items-center justify-center gap-2 bg-heritage-sunset text-heritage-black font-black px-6 py-3.5 rounded-xl hover:bg-heritage-sunset/90 transition-all text-xs uppercase tracking-wider shadow-lg shadow-heritage-sunset/10"
             >
               <span>Download Android Beta APK</span>
+              <ExternalLink size={14} />
+            </a>
+          </div>
+
+          <div className="bg-heritage-black p-6 rounded-2xl border border-heritage-800 space-y-4 flex flex-col justify-between">
+            <div className="space-y-2">
+              <span className="text-[10px] font-black uppercase tracking-widest text-heritage-gold bg-heritage-gold/10 px-2.5 py-1 rounded-full border border-heritage-gold/20 inline-block">
+                Amazon Fire TV &amp; Android TV
+              </span>
+              <h3 className="text-lg font-black text-heritage-parchment uppercase flex items-center gap-2">
+                <Tv size={20} className="text-heritage-gold" />
+                <span>Smart TV App (Built)</span>
+              </h3>
+              <p className="text-xs text-heritage-400 leading-relaxed">
+                Native 10-foot Smart TV application developed in Kotlin for Amazon Fire TV &amp; Android TV devices featuring D-pad remote navigation and 4K/1080p ExoPlayer streaming. <strong className="text-heritage-gold font-normal block mt-1">(Pending Amazon Appstore catalog certification listing).</strong>
+              </p>
+            </div>
+            <a
+              href="https://alexandria-plus.com/download/latest-tv-beta.apk"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 bg-heritage-black border border-heritage-gold/50 text-heritage-gold hover:bg-heritage-gold hover:text-heritage-black font-black px-6 py-3.5 rounded-xl transition-all text-xs uppercase tracking-wider shadow-lg shadow-heritage-gold/10"
+            >
+              <span>Download Smart TV APK</span>
               <ExternalLink size={14} />
             </a>
           </div>

@@ -1317,6 +1317,20 @@ This document tracks the high-level collaboration between the human developer an
     - Strictly excluded uploads, review board intake, and vault administration settings from the TV application.
 - **Outcome**: Delivered a 10-foot Smart TV application for Amazon Fire TV and Android TV devices.
 
+### 159. Milestone 61: Smart TV App CI/CD Build & Distribution Pipeline Stage (Oct 8, 2026)
+- **Challenge**: The CI/CD pipeline needed to build, package, and deploy both the Android Mobile APK and the Smart TV APK in a single automated pipeline execution.
+- **AI Contribution**: 
+    - Updated `androidBuildStep` in [`PipelineStack.ts`](file:///I:/Android%20Projects/infrastructure/lib/PipelineStack.ts) to execute `./gradlew :app:assembleDebug :app-tv:assembleDebug --no-daemon` and copy both `latest-beta.apk` (Mobile) and `latest-tv-beta.apk` (Smart TV) to CodePipeline artifacts.
+    - Updated `UploadAndroidApk` CodeBuild step to deploy both APKs to the S3 App Distribution Bucket and invalidate CloudFront `/download/*`.
+- **Outcome**: Delivered an automated dual-APK CI/CD build and S3/CloudFront distribution stage.
+
+### 160. Milestone 62: Smart TV App Showcase Card & Amazon Appstore Certification Notice (Oct 8, 2026)
+- **Challenge**: The `/investors` page needed an interactive product card showcasing the native Smart TV application and explaining its Amazon Appstore catalog certification status.
+- **AI Contribution**: 
+    - Added a 3rd product showcase card to [`Investors.tsx`](file:///I:/Android%20Projects/app-viewer/src/pages/Investors.tsx) featuring a direct download CTA for `latest-tv-beta.apk`.
+    - Added explicit notice explaining that the native 10-foot Smart TV application is 100% built for Amazon Fire TV & Android TV, with direct APK download available while pending official Amazon Appstore catalog certification listing.
+- **Outcome**: Delivered a 3-way product showcase (Desktop Web, Android Mobile, Smart TV) on the investor pitch page.
+
 ## Future Work / Stretch Goals
 - **Custom Media Engine**: Implement a low-level renderer using `MediaCodec` and `AudioTrack` to demonstrate deep internal knowledge of video synchronization.
 - **ABR & Codec Overlays**: Implement real-time monitoring of bitrate and codec switching to prove deep HLS/DASH expertise.

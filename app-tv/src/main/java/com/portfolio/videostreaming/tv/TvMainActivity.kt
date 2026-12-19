@@ -3,10 +3,9 @@ package com.portfolio.videostreaming.tv
 import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
@@ -17,7 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -28,6 +26,7 @@ import com.portfolio.videostreaming.core.data.viewmodel.AuthViewModel
 import com.portfolio.videostreaming.core.data.viewmodel.MediaBrowserViewModel
 import com.portfolio.videostreaming.tv.ui.TvAuthScreen
 import com.portfolio.videostreaming.tv.ui.TvHomeScreen
+import com.portfolio.videostreaming.tv.ui.TvLoadingScreen
 import com.portfolio.videostreaming.tv.ui.TvPlayerScreen
 import androidx.core.content.edit
 
@@ -95,10 +94,12 @@ fun TvAppRoot(
         pairingStateInitialized = true
     }
 
+    BackHandler(enabled = selectedVideoForPlayback != null) {
+        selectedVideoForPlayback = null
+    }
+
     if (!pairingStateInitialized) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = Color(0xFFF59E0B))
-        }
+        TvLoadingScreen()
     } else if (!isSignedIn || familyId.isNullOrBlank()) {
         TvAuthScreen(
             authViewModel = authViewModel,

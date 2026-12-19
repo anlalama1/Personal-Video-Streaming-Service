@@ -128,7 +128,11 @@ fun TvAuthScreen(
                         StreamingApi.service.pollTvStatus(deviceCode)
                     }
                     if (statusRes.status == "PAIRED") {
-                        authViewModel.checkSession()
+                        if (!statusRes.familyId.isNullOrBlank()) {
+                            authViewModel.setPairedTvVault(statusRes.familyId!!, statusRes.userEmail.orEmpty())
+                        } else {
+                            authViewModel.checkSession()
+                        }
                         break
                     }
                 } catch (_: Exception) {

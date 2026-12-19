@@ -16,6 +16,8 @@
     <application
         android:name="com.portfolio.videostreaming.tv.AlexandriaTvApplication"
         android:allowBackup="true"
+        android:icon="@drawable/logo_flat"
+        android:banner="@drawable/logo_flat"
         android:label="Alexandria+ Smart TV"
         android:supportsRtl="true"
         android:theme="@style/Theme.PersonalVideoStreamingService">

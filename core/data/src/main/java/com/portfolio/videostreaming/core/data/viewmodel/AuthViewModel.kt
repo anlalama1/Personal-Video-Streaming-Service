@@ -364,6 +364,16 @@ class AuthViewModel : ViewModel() {
         _authState.value = AuthState.SignedOut
     }
 
+    /**
+     * Instantly sets paired Smart TV vault credentials upon 5-digit code pairing confirmation.
+     */
+    fun setPairedTvVault(pairedFamilyId: String, email: String = "") {
+        _familyId.value = pairedFamilyId
+        _userEmail.value = email.ifBlank { _userEmail.value }
+        _isSignedIn.value = true
+        _authState.value = AuthState.SignedIn
+    }
+
     fun joinVault(familyCode: String) {
         submitVaultAction {
             withContext(Dispatchers.IO) {

@@ -186,6 +186,7 @@ export class ApiStack extends cdk.Stack {
     const tvRes = api.root.addResource('tv');
     tvRes.addResource('code').addMethod('POST', scribeIntegration());
     tvRes.addResource('poll').addMethod('GET', scribeIntegration());
+    tvRes.addResource('catalog').addMethod('GET', scribeIntegration());
     tvRes.addResource('pair').addMethod('POST', scribeIntegration(), { authorizer: dualAuthorizer });
 
     const deviceToken = vault.addResource('device-token');

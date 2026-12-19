@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,9 +57,19 @@ fun TvAppRoot(
     val isSignedIn by authViewModel.isSignedIn.collectAsState()
     val familyId by authViewModel.familyId.collectAsState()
     var selectedVideoForPlayback by remember { mutableStateOf<MediaFile?>(null) }
+    var pairedTvDeviceCode by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(isSignedIn) {
+        if (!isSignedIn) {
+            pairedTvDeviceCode = null
+        }
+    }
 
     if (!isSignedIn || familyId.isNullOrBlank()) {
-        TvAuthScreen(authViewModel = authViewModel)
+        TvAuthScreen(
+            authViewModel = authViewModel,
+            onPaired = { deviceCode -> pairedTvDeviceCode = deviceCode }
+        )
     } else if (selectedVideoForPlayback != null) {
         TvPlayerScreen(
             video = selectedVideoForPlayback!!,
@@ -68,6 +79,7 @@ fun TvAppRoot(
         TvHomeScreen(
             authViewModel = authViewModel,
             mediaBrowserViewModel = mediaBrowserViewModel,
+            tvDeviceCode = pairedTvDeviceCode,
             onSelectVideo = { video -> selectedVideoForPlayback = video }
         )
     }

@@ -14,6 +14,7 @@ import retrofit2.Retrofit
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.Path
 import retrofit2.http.POST
 import retrofit2.http.PUT
@@ -257,6 +258,9 @@ data class VaultVideoMetadataRequest(
 interface StreamingApiService {
     @GET("catalog")
     suspend fun getCatalog(): List<MediaItemDto>
+
+    @GET("tv/catalog")
+    suspend fun getTvCatalog(@Header("X-TV-Device-Code") deviceCode: String): List<MediaItemDto>
 
     @GET("catalog?adminView=true")
     suspend fun getVaultCatalog(): List<MediaItemDto>

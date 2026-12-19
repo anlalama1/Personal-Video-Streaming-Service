@@ -49,16 +49,32 @@ class MediaBrowserViewModel(application: Application) : AndroidViewModel(applica
     }
 
     fun loadVideos() {
+        loadVideos(tvDeviceCode = null)
+    }
+
+    fun loadTvVideos(deviceCode: String) {
+        loadVideos(tvDeviceCode = deviceCode)
+    }
+
+    private fun loadVideos(tvDeviceCode: String?) {
         viewModelScope.launch {
             _isLoading.value = true
             _errorMessage.value = null
             try {
-                val (dtos, genreDtos) = withContext(Dispatchers.IO) {
-                    val catalog = StreamingApi.service.getCatalog()
-                    val genres = StreamingApi.service.getGenres()
+                val (dtos, genreNames) = withContext(Dispatchers.IO) {
+                    val catalog = if (tvDeviceCode.isNullOrBlank()) {
+                        StreamingApi.service.getCatalog()
+                    } else {
+                        StreamingApi.service.getTvCatalog(tvDeviceCode)
+                    }
+                    val genres = if (tvDeviceCode.isNullOrBlank()) {
+                        StreamingApi.service.getGenres().map { it.genreName }
+                    } else {
+                        catalog.map { it.genre }.distinct()
+                    }
                     catalog to genres
                 }
-                _genres.value = genreDtos.map { it.genreName }.distinct()
+                _genres.value = genreNames.distinct()
                 
                 _videoList.value = dtos.map { dto ->
                     MediaFile(

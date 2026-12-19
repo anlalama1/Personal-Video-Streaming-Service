@@ -46,6 +46,7 @@ import com.portfolio.videostreaming.core.data.viewmodel.MediaBrowserViewModel
 fun TvHomeScreen(
     authViewModel: AuthViewModel,
     mediaBrowserViewModel: MediaBrowserViewModel,
+    tvDeviceCode: String?,
     onSelectVideo: (MediaFile) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -53,9 +54,18 @@ fun TvHomeScreen(
     val videoList by mediaBrowserViewModel.videoList.collectAsState()
     val genres by mediaBrowserViewModel.genres.collectAsState()
     val isLoading by mediaBrowserViewModel.isLoading.collectAsState()
+    val errorMessage by mediaBrowserViewModel.errorMessage.collectAsState()
 
-    LaunchedEffect(Unit) {
-        mediaBrowserViewModel.loadVideos()
+    val refreshLibrary = {
+        if (tvDeviceCode.isNullOrBlank()) {
+            mediaBrowserViewModel.loadVideos()
+        } else {
+            mediaBrowserViewModel.loadTvVideos(tvDeviceCode)
+        }
+    }
+
+    LaunchedEffect(tvDeviceCode) {
+        refreshLibrary()
     }
 
     Box(
@@ -101,6 +111,25 @@ fun TvHomeScreen(
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = Color(0xFFF59E0B))
                 }
+            } else if (errorMessage != null && videoList.isEmpty()) {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = errorMessage ?: "Unable to load the media catalog.",
+                        color = Color(0xFFFAF7F5),
+                        fontSize = 16.sp
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(
+                        onClick = refreshLibrary,
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF59E0B))
+                    ) {
+                        Text("Retry", color = Color(0xFF0C0A09), fontWeight = FontWeight.Bold)
+                    }
+                }
             } else if (videoList.isEmpty()) {
                 // Empty Vault Catalog Prompt (10-Foot TV Experience)
                 Box(
@@ -135,7 +164,7 @@ fun TvHomeScreen(
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Button(
-                                onClick = { mediaBrowserViewModel.loadVideos() },
+                                onClick = refreshLibrary,
                                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF59E0B))
                             ) {
                                 Text("Refresh Library", color = Color(0xFF0C0A09), fontWeight = FontWeight.Bold)

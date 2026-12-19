@@ -27,6 +27,9 @@ const { SESClient, SendEmailCommand } = require("@aws-sdk/client-ses");
 const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const { randomBytes } = require("crypto");
 
+const TV_CODE_TTL_MS = 15 * 60 * 1000;
+const TV_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
 // Initialize AWS SDK v3 Clients outside the handler for TCP connection reuse across warm Lambda invocations.
 const ddbClient = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(ddbClient);
@@ -175,6 +178,8 @@ exports.handler = async (event) => {
             return await handleGenerateTvCode(event, tenantId);
         } else if (path === '/tv/poll' && method === 'GET') {
             return await handlePollTvStatus(event, tenantId);
+        } else if (path === '/tv/catalog' && method === 'GET') {
+            return await handleGetTvCatalog(event, tenantId);
         } else if (path === '/tv/pair' && method === 'POST') {
             return await handlePairTvDevice(event, tenantId, claims);
         } else if (path === '/genres' && method === 'GET') {
@@ -238,15 +243,17 @@ exports.handler = async (event) => {
  * Handles fetching catalog media items for Viewers and Admins.
  * Enforces Cryptographic Tenancy Isolation based on Cognito JWT claims.
  */
-async function handleGetCatalog(event, tenantId, claims = {}) {
+async function handleGetCatalog(event, tenantId, claims = {}, tvFamilyId = null) {
     const headers = event.headers || {};
     const queryParams = event.queryStringParameters || {};
     const isAdminView = queryParams.adminView === 'true';
     const isReviewQueue = queryParams.reviewQueue === 'true';
-    const jwtFamilyId = claims['custom:familyId'];
+    const jwtFamilyId = claims['custom:familyId'] || tvFamilyId;
     const isShopAdmin = claims['custom:role'] === 'ShopAdmin';
     const isVaultAdmin = claims['custom:isAdmin'] === 'true';
-    const trustedFamilyId = isShopAdmin ? null : await getTrustedFamilyId(claims);
+    const trustedFamilyId = isShopAdmin
+        ? null
+        : tvFamilyId || await getTrustedFamilyId(claims);
 
     if (isAdminView && !isShopAdmin && !isVaultAdmin) {
         return response(403, { error: "Administrator privileges are required for the full vault management view." });
@@ -401,6 +408,51 @@ async function handleGetCatalog(event, tenantId, claims = {}) {
         },
         body: JSON.stringify(catalogItems)
     };
+}
+
+async function handleGetTvCatalog(event, tenantId) {
+    const headers = event.headers || {};
+    const deviceCode = headers['x-tv-device-code'] || headers['X-Tv-Device-Code'];
+    if (typeof deviceCode !== 'string' || !/^[a-f0-9]{32}$/i.test(deviceCode)) {
+        return response(401, { error: "A valid paired TV device code is required." });
+    }
+
+    const lookup = await docClient.send(new GetCommand({
+        TableName: process.env.TABLE_NAME,
+        Key: { PK: `TV_DEVICE#${deviceCode}`, SK: "LOOKUP" }
+    }));
+    if (!lookup.Item?.userCode) {
+        return response(401, { error: "This TV pairing has expired. Pair the device again." });
+    }
+
+    const pairingResult = await docClient.send(new GetCommand({
+        TableName: process.env.TABLE_NAME,
+        Key: { PK: `TV_PAIRING#${lookup.Item.userCode}`, SK: "PAIRING_SESSION" },
+        ConsistentRead: true
+    }));
+    const pairing = pairingResult.Item;
+    if (
+        !pairing ||
+        pairing.status !== "PAIRED" ||
+        !pairing.familyId ||
+        !Number.isFinite(pairing.tvExpiresAtEpochMs) ||
+        Date.now() >= pairing.tvExpiresAtEpochMs
+    ) {
+        return response(401, { error: "This TV pairing has expired. Pair the device again." });
+    }
+
+    const tvEvent = { ...event, queryStringParameters: {} };
+    const claims = {
+        'custom:familyId': pairing.familyId,
+        'custom:isApproved': 'true',
+        email: pairing.userEmail
+    };
+    return handleGetCatalog(
+        tvEvent,
+        pairing.tenantId || tenantId,
+        claims,
+        pairing.familyId
+    );
 }
 
 async function handleGetVaultSubscription(event, tenantId, claims) {
@@ -586,7 +638,7 @@ async function handleGenerateTvCode(event, tenantId) {
     }
 
     const now = Date.now();
-    const expiresAt = now + (15 * 60 * 1000); // 15-minute TTL
+    const expiresAt = now + TV_CODE_TTL_MS;
     const qrUrl = `https://www.alexandria-plus.com/begintv?code=${userCode}`;
 
     await docClient.send(new PutCommand({
@@ -654,17 +706,23 @@ async function handlePollTvStatus(event, tenantId) {
     }
 
     const session = sessionRes.Item;
-    if (Date.now() >= session.expiresAtEpochMs) {
-        return response(200, { status: "EXPIRED", message: "Pairing code expired." });
-    }
-
     if (session.status === "PAIRED") {
+        if (
+            !Number.isFinite(session.tvExpiresAtEpochMs) ||
+            Date.now() >= session.tvExpiresAtEpochMs
+        ) {
+            return response(200, { status: "EXPIRED", message: "TV session expired." });
+        }
         return response(200, {
             status: "PAIRED",
             familyId: session.familyId,
             userEmail: session.userEmail,
             message: "Smart TV paired successfully!"
         });
+    }
+
+    if (Date.now() >= session.expiresAtEpochMs) {
+        return response(200, { status: "EXPIRED", message: "Pairing code expired." });
     }
 
     return response(200, { status: "PENDING", message: "Awaiting user activation on /begintv." });
@@ -701,20 +759,40 @@ async function handlePairTvDevice(event, tenantId, claims) {
     if (Date.now() >= session.expiresAtEpochMs) {
         return response(400, { error: "That 5-digit TV code has expired. Please generate a new code on your TV." });
     }
+    if (session.status !== "PENDING") {
+        return response(409, { error: "That TV code has already been paired. Generate a new code on the TV." });
+    }
 
-    // Update pairing session status to PAIRED
-    await docClient.send(new UpdateCommand({
-        TableName: process.env.TABLE_NAME,
-        Key: { PK: `TV_PAIRING#${userCode}`, SK: "PAIRING_SESSION" },
-        UpdateExpression: "SET #status = :paired, familyId = :fam, userEmail = :email, pairedAtEpochMs = :now",
-        ExpressionAttributeNames: { "#status": "status" },
-        ExpressionAttributeValues: {
-            ":paired": "PAIRED",
-            ":fam": familyId,
-            ":email": userEmail,
-            ":now": Date.now()
-        }
-    }));
+    const now = Date.now();
+    const expiresAt = now + TV_SESSION_TTL_MS;
+    const ttl = Math.floor(expiresAt / 1000);
+
+    await Promise.all([
+        docClient.send(new UpdateCommand({
+            TableName: process.env.TABLE_NAME,
+            Key: { PK: `TV_PAIRING#${userCode}`, SK: "PAIRING_SESSION" },
+            UpdateExpression: "SET #status = :paired, familyId = :fam, tenantId = :tenant, userEmail = :email, pairedAtEpochMs = :now, tvExpiresAtEpochMs = :expires, #ttl = :ttl",
+            ConditionExpression: "#status = :pending AND expiresAtEpochMs > :now",
+            ExpressionAttributeNames: { "#status": "status", "#ttl": "ttl" },
+            ExpressionAttributeValues: {
+                ":paired": "PAIRED",
+                ":pending": "PENDING",
+                ":fam": familyId,
+                ":tenant": tenantId,
+                ":email": userEmail,
+                ":now": now,
+                ":expires": expiresAt,
+                ":ttl": ttl
+            }
+        })),
+        docClient.send(new UpdateCommand({
+            TableName: process.env.TABLE_NAME,
+            Key: { PK: `TV_DEVICE#${session.deviceCode}`, SK: "LOOKUP" },
+            UpdateExpression: "SET #ttl = :ttl",
+            ExpressionAttributeNames: { "#ttl": "ttl" },
+            ExpressionAttributeValues: { ":ttl": ttl }
+        }))
+    ]);
 
     return response(200, {
         success: true,

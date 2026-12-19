@@ -364,6 +364,12 @@ interface StreamingApiService {
     suspend fun createPlaySession(
         @Body request: PlaySessionRequest
     ): PlaySessionResponse
+
+    @POST("tv/play/session")
+    suspend fun createTvPlaySession(
+        @Header("X-TV-Device-Code") deviceCode: String,
+        @Body request: PlaySessionRequest
+    ): PlaySessionResponse
 }
 
 /**

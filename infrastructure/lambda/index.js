@@ -180,6 +180,8 @@ exports.handler = async (event) => {
             return await handlePollTvStatus(event, tenantId);
         } else if (path === '/tv/catalog' && method === 'GET') {
             return await handleGetTvCatalog(event, tenantId);
+        } else if (path === '/tv/play/session' && method === 'POST') {
+            return await handleGetTvPlaySession(event, tenantId);
         } else if (path === '/tv/pair' && method === 'POST') {
             return await handlePairTvDevice(event, tenantId, claims);
         } else if (path === '/genres' && method === 'GET') {
@@ -411,33 +413,8 @@ async function handleGetCatalog(event, tenantId, claims = {}, tvFamilyId = null)
 }
 
 async function handleGetTvCatalog(event, tenantId) {
-    const headers = event.headers || {};
-    const deviceCode = headers['x-tv-device-code'] || headers['X-Tv-Device-Code'];
-    if (typeof deviceCode !== 'string' || !/^[a-f0-9]{32}$/i.test(deviceCode)) {
-        return response(401, { error: "A valid paired TV device code is required." });
-    }
-
-    const lookup = await docClient.send(new GetCommand({
-        TableName: process.env.TABLE_NAME,
-        Key: { PK: `TV_DEVICE#${deviceCode}`, SK: "LOOKUP" }
-    }));
-    if (!lookup.Item?.userCode) {
-        return response(401, { error: "This TV pairing has expired. Pair the device again." });
-    }
-
-    const pairingResult = await docClient.send(new GetCommand({
-        TableName: process.env.TABLE_NAME,
-        Key: { PK: `TV_PAIRING#${lookup.Item.userCode}`, SK: "PAIRING_SESSION" },
-        ConsistentRead: true
-    }));
-    const pairing = pairingResult.Item;
-    if (
-        !pairing ||
-        pairing.status !== "PAIRED" ||
-        !pairing.familyId ||
-        !Number.isFinite(pairing.tvExpiresAtEpochMs) ||
-        Date.now() >= pairing.tvExpiresAtEpochMs
-    ) {
+    const pairing = await getPairedTvSession(event);
+    if (!pairing) {
         return response(401, { error: "This TV pairing has expired. Pair the device again." });
     }
 
@@ -453,6 +430,62 @@ async function handleGetTvCatalog(event, tenantId) {
         claims,
         pairing.familyId
     );
+}
+
+async function handleGetTvPlaySession(event, tenantId) {
+    const pairing = await getPairedTvSession(event);
+    if (!pairing) {
+        return response(401, { error: "This TV pairing has expired. Pair the device again." });
+    }
+
+    const body = JSON.parse(event.body || "{}");
+    if (body.familyId !== pairing.familyId && body.familyId !== "PUBLIC") {
+        return response(403, { error: "This TV is not authorized to play videos from that vault." });
+    }
+
+    const claims = {
+        'custom:familyId': pairing.familyId,
+        email: pairing.userEmail
+    };
+    return handlePlaySession(
+        event,
+        pairing.tenantId || tenantId,
+        claims,
+        pairing.familyId
+    );
+}
+
+async function getPairedTvSession(event) {
+    const headers = event.headers || {};
+    const deviceCode = headers['x-tv-device-code'] || headers['X-Tv-Device-Code'];
+    if (typeof deviceCode !== 'string' || !/^[a-f0-9]{32}$/i.test(deviceCode)) {
+        return null;
+    }
+
+    const lookup = await docClient.send(new GetCommand({
+        TableName: process.env.TABLE_NAME,
+        Key: { PK: `TV_DEVICE#${deviceCode}`, SK: "LOOKUP" }
+    }));
+    if (!lookup.Item?.userCode) {
+        return null;
+    }
+
+    const pairingResult = await docClient.send(new GetCommand({
+        TableName: process.env.TABLE_NAME,
+        Key: { PK: `TV_PAIRING#${lookup.Item.userCode}`, SK: "PAIRING_SESSION" },
+        ConsistentRead: true
+    }));
+    const pairing = pairingResult.Item;
+    if (
+        !pairing ||
+        pairing.status !== "PAIRED" ||
+        !pairing.familyId ||
+        !Number.isFinite(pairing.tvExpiresAtEpochMs) ||
+        Date.now() >= pairing.tvExpiresAtEpochMs
+    ) {
+        return null;
+    }
+    return pairing;
 }
 
 async function handleGetVaultSubscription(event, tenantId, claims) {
@@ -2187,7 +2220,7 @@ function generateSignedCookies(resourceUrl, keyPairId, privateKeyPem, expiresInS
 /**
  * Handles creation of authorized playback sessions and CloudFront Signed Cookies.
  */
-async function handlePlaySession(event, tenantId, claims) {
+async function handlePlaySession(event, tenantId, claims, tvFamilyId = null) {
     const body = JSON.parse(event.body || "{}");
     const { videoId, familyId, tenantId: requestedTenantId } = body;
     const cdnDomain = process.env.CLOUDFRONT_DOMAIN || "alexandria-plus.com";
@@ -2205,7 +2238,9 @@ async function handlePlaySession(event, tenantId, claims) {
     }
 
     const isShopAdmin = claims["custom:role"] === "ShopAdmin";
-    const userFamilyId = isShopAdmin ? null : await getTrustedFamilyId(claims);
+    const userFamilyId = isShopAdmin
+        ? null
+        : (tvFamilyId || await getTrustedFamilyId(claims));
     const isPublicVideoForMember = familyId === "PUBLIC" && Boolean(userFamilyId);
     if (
         (!isShopAdmin && !userFamilyId) ||

@@ -47,6 +47,7 @@ fun TvHomeScreen(
     authViewModel: AuthViewModel,
     mediaBrowserViewModel: MediaBrowserViewModel,
     tvDeviceCode: String?,
+    onSignOut: () -> Unit,
     onSelectVideo: (MediaFile) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -100,7 +101,7 @@ fun TvHomeScreen(
                 }
 
                 Button(
-                    onClick = { authViewModel.signOut() },
+                    onClick = onSignOut,
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C1917))
                 ) {
                     Text("Sign Out", color = Color(0xFFFAF7F5), fontSize = 12.sp)

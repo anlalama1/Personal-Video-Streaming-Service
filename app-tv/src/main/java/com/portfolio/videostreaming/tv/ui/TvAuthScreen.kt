@@ -74,7 +74,7 @@ fun generateQrBitmap(contents: String, sizePx: Int = 300): Bitmap? {
 @Composable
 fun TvAuthScreen(
     authViewModel: AuthViewModel,
-    onPaired: (String) -> Unit,
+    onPaired: (String, String, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -130,8 +130,11 @@ fun TvAuthScreen(
                     }
                     if (statusRes.status == "PAIRED") {
                         if (!statusRes.familyId.isNullOrBlank()) {
-                            authViewModel.setPairedTvVault(statusRes.familyId!!, statusRes.userEmail.orEmpty())
-                            onPaired(deviceCode)
+                            onPaired(
+                                statusRes.familyId!!,
+                                statusRes.userEmail.orEmpty(),
+                                deviceCode
+                            )
                         } else {
                             authViewModel.checkSession()
                         }

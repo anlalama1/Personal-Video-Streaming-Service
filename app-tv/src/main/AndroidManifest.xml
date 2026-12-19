@@ -15,9 +15,10 @@
 
     <application
         android:name="com.portfolio.videostreaming.tv.AlexandriaTvApplication"
-        android:allowBackup="true"
-        android:icon="@drawable/logo_flat"
-        android:banner="@drawable/logo_flat"
+        android:allowBackup="false"
+        android:icon="@drawable/ic_launcher_heritage"
+        android:roundIcon="@drawable/ic_launcher_heritage"
+        android:banner="@drawable/tv_banner"
         android:label="Alexandria+ Smart TV"
         android:supportsRtl="true"
         android:theme="@style/Theme.PersonalVideoStreamingService">
@@ -25,10 +26,7 @@
         <activity
             android:name="com.portfolio.videostreaming.tv.TvMainActivity"
             android:exported="true"
-            android:label="Alexandria+ Smart TV"
-            android:screenOrientation="landscape"
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout">
-
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

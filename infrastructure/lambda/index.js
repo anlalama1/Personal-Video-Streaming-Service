@@ -171,6 +171,12 @@ exports.handler = async (event) => {
             return await handleVerifyApplePurchase(event, tenantId, claims);
         } else if (path === '/webhook/stripe' && method === 'POST') {
             return await handleStripeWebhook(event, tenantId);
+        } else if (path === '/tv/code' && method === 'POST') {
+            return await handleGenerateTvCode(event, tenantId);
+        } else if (path === '/tv/poll' && method === 'GET') {
+            return await handlePollTvStatus(event, tenantId);
+        } else if (path === '/tv/pair' && method === 'POST') {
+            return await handlePairTvDevice(event, tenantId, claims);
         } else if (path === '/genres' && method === 'GET') {
             return await handleGetGenres(event, tenantId);
         } else if (path === '/genres' && method === 'POST') {
@@ -564,6 +570,157 @@ async function handleStripeWebhook(event, tenantId) {
     return response(200, {
         received: true,
         message: "[StripeWebhookSkeleton] Stripe webhook event received and logged."
+    });
+}
+
+/**
+ * 1. Generates a 5-digit numeric pairing code (0-9 digits only) for Smart TV Pairing.
+ */
+async function handleGenerateTvCode(event, tenantId) {
+    const deviceCode = randomBytes(16).toString("hex"); // Internal polling UUID
+    let userCode = "";
+
+    // Generate 5-digit numeric code (0-9 digits only)
+    for (let i = 0; i < 5; i++) {
+        userCode += Math.floor(Math.random() * 10).toString();
+    }
+
+    const now = Date.now();
+    const expiresAt = now + (15 * 60 * 1000); // 15-minute TTL
+    const qrUrl = `https://www.alexandria-plus.com/begintv?code=${userCode}`;
+
+    await docClient.send(new PutCommand({
+        TableName: process.env.TABLE_NAME,
+        Item: {
+            PK: `TV_PAIRING#${userCode}`,
+            SK: "PAIRING_SESSION",
+            userCode,
+            deviceCode,
+            status: "PENDING",
+            qrUrl,
+            createdAtEpochMs: now,
+            expiresAtEpochMs: expiresAt,
+            ttl: Math.floor(expiresAt / 1000)
+        }
+    }));
+
+    // Secondary lookup mapping deviceCode -> userCode
+    await docClient.send(new PutCommand({
+        TableName: process.env.TABLE_NAME,
+        Item: {
+            PK: `TV_DEVICE#${deviceCode}`,
+            SK: "LOOKUP",
+            userCode,
+            ttl: Math.floor(expiresAt / 1000)
+        }
+    }));
+
+    return response(200, {
+        userCode,
+        deviceCode,
+        qrUrl,
+        expiresInSeconds: 900
+    });
+}
+
+/**
+ * 2. Polled every 3 seconds by Smart TV to check if pairing turned PAIRED.
+ */
+async function handlePollTvStatus(event, tenantId) {
+    const deviceCode = event.queryStringParameters?.deviceCode;
+    if (!deviceCode) {
+        return response(400, { error: "deviceCode query parameter is required" });
+    }
+
+    // Lookup userCode from deviceCode
+    const deviceLookup = await docClient.send(new GetCommand({
+        TableName: process.env.TABLE_NAME,
+        Key: { PK: `TV_DEVICE#${deviceCode}`, SK: "LOOKUP" }
+    }));
+
+    if (!deviceLookup.Item?.userCode) {
+        return response(404, { status: "EXPIRED", error: "Pairing session expired or not found." });
+    }
+
+    const userCode = deviceLookup.Item.userCode;
+    const sessionRes = await docClient.send(new GetCommand({
+        TableName: process.env.TABLE_NAME,
+        Key: { PK: `TV_PAIRING#${userCode}`, SK: "PAIRING_SESSION" },
+        ConsistentRead: true
+    }));
+
+    if (!sessionRes.Item) {
+        return response(404, { status: "EXPIRED", error: "Pairing session expired." });
+    }
+
+    const session = sessionRes.Item;
+    if (Date.now() >= session.expiresAtEpochMs) {
+        return response(200, { status: "EXPIRED", message: "Pairing code expired." });
+    }
+
+    if (session.status === "PAIRED") {
+        return response(200, {
+            status: "PAIRED",
+            familyId: session.familyId,
+            userEmail: session.userEmail,
+            message: "Smart TV paired successfully!"
+        });
+    }
+
+    return response(200, { status: "PENDING", message: "Awaiting user activation on /begintv." });
+}
+
+/**
+ * 3. Called by /begintv web page to pair a Smart TV code with the user's Cognito session.
+ */
+async function handlePairTvDevice(event, tenantId, claims) {
+    const { code } = JSON.parse(event.body || "{}");
+    const userCode = (code || "").trim();
+    if (!userCode || !/^\d{5}$/.test(userCode)) {
+        return response(400, { error: "A valid 5-digit numeric TV pairing code is required." });
+    }
+
+    const familyId = claims['custom:familyId'];
+    const userEmail = claims['email'] || claims['username'] || 'User';
+
+    if (!familyId) {
+        return response(403, { error: "You must be signed in to a Family Vault to pair a Smart TV." });
+    }
+
+    const sessionRes = await docClient.send(new GetCommand({
+        TableName: process.env.TABLE_NAME,
+        Key: { PK: `TV_PAIRING#${userCode}`, SK: "PAIRING_SESSION" },
+        ConsistentRead: true
+    }));
+
+    if (!sessionRes.Item) {
+        return response(404, { error: "The 5-digit TV code was not found or has expired. Please check your TV screen for a new code." });
+    }
+
+    const session = sessionRes.Item;
+    if (Date.now() >= session.expiresAtEpochMs) {
+        return response(400, { error: "That 5-digit TV code has expired. Please generate a new code on your TV." });
+    }
+
+    // Update pairing session status to PAIRED
+    await docClient.send(new UpdateCommand({
+        TableName: process.env.TABLE_NAME,
+        Key: { PK: `TV_PAIRING#${userCode}`, SK: "PAIRING_SESSION" },
+        UpdateExpression: "SET #status = :paired, familyId = :fam, userEmail = :email, pairedAtEpochMs = :now",
+        ExpressionAttributeNames: { "#status": "status" },
+        ExpressionAttributeValues: {
+            ":paired": "PAIRED",
+            ":fam": familyId,
+            ":email": userEmail,
+            ":now": Date.now()
+        }
+    }));
+
+    return response(200, {
+        success: true,
+        familyId,
+        userEmail,
+        message: `Smart TV paired successfully with Family Vault ${familyId}!`
     });
 }
 

@@ -17,6 +17,7 @@ import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.Query
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -92,6 +93,22 @@ data class VerifyApplePurchaseRequest(
     val jwsReceipt: String,
     val transactionId: String,
     val targetTier: String = "FAMILY_BASE"
+)
+
+@Serializable
+data class GenerateTvCodeResponse(
+    val userCode: String = "",
+    val deviceCode: String = "",
+    val qrUrl: String = "",
+    val expiresInSeconds: Int = 900
+)
+
+@Serializable
+data class PollTvStatusResponse(
+    val status: String = "PENDING",
+    val familyId: String? = null,
+    val userEmail: String? = null,
+    val message: String? = null
 )
 
 @Serializable
@@ -270,6 +287,12 @@ interface StreamingApiService {
 
     @POST("vault/subscription/verify-apple-purchase")
     suspend fun verifyApplePurchase(@Body request: VerifyApplePurchaseRequest): SubscriptionResponse
+
+    @POST("tv/code")
+    suspend fun generateTvCode(): GenerateTvCodeResponse
+
+    @GET("tv/poll")
+    suspend fun pollTvStatus(@Query("deviceCode") deviceCode: String): PollTvStatusResponse
 
     @POST("vault/members")
     suspend fun registerVaultMember(): VaultActionResponse

@@ -62,4 +62,7 @@ dependencies {
 
     // AWS Authentication
     implementation(libs.aws.auth.cognito)
+
+    // QR Code Generator (ZXing)
+    implementation(libs.zxing.core)
 }

@@ -1331,6 +1331,21 @@ This document tracks the high-level collaboration between the human developer an
     - Added explicit notice explaining that the native 10-foot Smart TV application is 100% built for Amazon Fire TV & Android TV, with direct APK download available while pending official Amazon Appstore catalog certification listing.
 - **Outcome**: Delivered a 3-way product showcase (Desktop Web, Android Mobile, Smart TV) on the investor pitch page.
 
+### 161. Milestone 63: Continue with Google OAuth Sign-In for Smart TV App (Oct 8, 2026)
+- **Challenge**: Smart TV users needed the ability to authenticate using federated Google social sign-in alongside standard email/password authentication.
+- **AI Contribution**: 
+    - Added a 10-foot focusable **"Continue with Google"** button to [`TvAuthScreen.kt`](file:///I:/Android%20Projects/app-tv/src/main/java/com/portfolio/videostreaming/tv/ui/TvAuthScreen.kt).
+    - Connected the button to `authViewModel.signInWithGoogle(activity)` via AWS Amplify Auth Hosted UI.
+- **Outcome**: Delivered federated Google social sign-in support for the Smart TV application.
+
+### 162. Milestone 64: Smart TV 5-Digit Numeric Device Code Pairing Engine (`/begintv`) & QR Code Flow (Oct 8, 2026)
+- **Challenge**: Smart TV users needed a seamless 10-foot device pairing flow (like YouTube and Netflix) to authenticate on TV screens without typing passwords using a remote control.
+- **AI Contribution**: 
+    - Registered `/tv/code`, `/tv/poll`, and `/tv/pair` endpoints in [`ApiStack.ts`](file:///I:/Android%20Projects/infrastructure/lib/ApiStack.ts) and [`index.js`](file:///I:/Android%20Projects/infrastructure/lambda/index.js), generating 5-digit numeric codes (`0-9` digits only) and managing 15-minute TTL pairing sessions in DynamoDB.
+    - Created public `/begintv` web page in [`BeginTv.tsx`](file:///I:/Android%20Projects/app-viewer/src/pages/BeginTv.tsx) pre-filling 5-digit codes from query parameters for 1-tap activation.
+    - Added ZXing QR code bitmap generation in [`TvAuthScreen.kt`](file:///I:/Android%20Projects/app-tv/src/main/java/com/portfolio/videostreaming/tv/ui/TvAuthScreen.kt), 3-second auto-polling, and a toggleable link (*"TV code not working? Try other login options"*) expanding email/password and Google sign-in controls.
+- **Outcome**: Delivered an enterprise 5-digit numeric device code pairing engine and QR code authentication flow for Smart TV devices.
+
 ## Future Work / Stretch Goals
 - **Custom Media Engine**: Implement a low-level renderer using `MediaCodec` and `AudioTrack` to demonstrate deep internal knowledge of video synchronization.
 - **ABR & Codec Overlays**: Implement real-time monitoring of bitrate and codec switching to prove deep HLS/DASH expertise.

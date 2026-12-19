@@ -183,6 +183,11 @@ export class ApiStack extends cdk.Stack {
     const webhookRes = api.root.addResource('webhook');
     webhookRes.addResource('stripe').addMethod('POST', scribeIntegration());
 
+    const tvRes = api.root.addResource('tv');
+    tvRes.addResource('code').addMethod('POST', scribeIntegration());
+    tvRes.addResource('poll').addMethod('GET', scribeIntegration());
+    tvRes.addResource('pair').addMethod('POST', scribeIntegration(), { authorizer: dualAuthorizer });
+
     const deviceToken = vault.addResource('device-token');
     deviceToken.addMethod('POST', scribeIntegration(), { authorizer: dualAuthorizer });
 

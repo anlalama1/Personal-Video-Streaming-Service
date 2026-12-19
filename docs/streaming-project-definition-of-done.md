@@ -290,6 +290,14 @@ The project is **done** when all of the following are true:
 ### Milestone 62 — Smart TV App Showcase Card & Amazon Appstore Certification Notice
 - [x] **Smart TV Showcase Card (`/investors`)**: Added a 3rd interactive product card for the Smart TV App (`app-tv`) in the "Try It Yourself" section on `Investors.tsx` in `app-viewer`.
 - [x] **Amazon Appstore Certification Notice**: Included explicit notice highlighting that the native 10-foot Smart TV application is 100% developed for Amazon Fire TV & Android TV, with direct APK download (`latest-tv-beta.apk`) available while pending official Amazon Appstore catalog certification listing.
+
+### Milestone 63 — Continue with Google OAuth Sign-In for Smart TV App
+- [x] **Smart TV Google Social Auth (`TvAuthScreen.kt`)**: Added a 10-foot focusable **"Continue with Google"** button to `TvAuthScreen.kt` in `app-tv`, connecting to `authViewModel.signInWithGoogle(activity)` via AWS Amplify Auth Hosted UI.
+
+### Milestone 64 — Smart TV 5-Digit Numeric Device Code Pairing Engine (`/begintv`) & QR Code Flow
+- [x] **Smart TV Pairing Backend APIs (`index.js` & `ApiStack.ts`)**: Registered `/tv/code`, `/tv/poll`, and `/tv/pair` routes on API Gateway. Implemented 5-digit numeric (`0-9` digits only) code generation, 3-second status polling, and 1-tap Cognito session pairing in DynamoDB Single-Table (`PK = TV_PAIRING#<userCode>`, `SK = PAIRING_SESSION`, 15-minute TTL).
+- [x] **Web & Mobile Activation Page (`/begintv`)**: Created public `/begintv` web page in `BeginTv.tsx`, registered route in `App.tsx`, pre-filling 5-digit codes from query parameter `?code=84920` for 1-tap TV activation.
+- [x] **10-Foot Smart TV Pairing & QR Code Generator (`TvAuthScreen.kt`)**: Implemented default 10-foot TV activation view displaying big 5-digit numeric code (`84920`), on-screen ZXing QR Code bitmap pointing to `alexandria-plus.com/begintv?code=84920`, 3-second auto-polling, and a toggleable link (*"TV code not working? Try other login options"*) expanding email/password and Google sign-in controls.
 - [x] **Safety Handshake Protocol**: Enforced mandatory confirmation payload key (`confirmReset: "CONFIRM_SYSTEM_FACTORY_RESET_ALEXANDRIA"`), aborting without execution if missing.
 - [x] **Multi-Resource Purging**: Recursively purges all objects across S3 buckets (`SOURCE`, `THUMBNAIL`, `DEST`), DynamoDB `VideoMetadataTable`, and Cognito User Pools.
 - [x] **API Gateway Route Isolation**: Isolated reset Lambda from public API Gateway routes, requiring manual invocation via AWS CLI or AWS Console.
